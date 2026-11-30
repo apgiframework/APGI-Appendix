@@ -223,6 +223,8 @@ class ErrorLogger: ObservableObject {
   // MARK: - Private Methods
 
   private func setFileProtection() {
+    guard FileManager.default.fileExists(atPath: self.logFileURL.path) else { return }
+
     do {
       var attributes = try FileManager.default.attributesOfItem(atPath: self.logFileURL.path)
       attributes[.protectionKey] = FileProtectionType.complete
@@ -460,23 +462,23 @@ struct ErrorLoggerView: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      // Header
-      HStack {
+      // Header and controls use separate rows so they remain visible on narrow screens.
+      VStack(alignment: .leading, spacing: 8) {
         Text("Error Logs")
           .font(.title2.bold())
 
-        Spacer()
-
         Toggle("Enable Logging", isOn: self.$errorLogger.isLoggingEnabled)
 
-        Button("Clear Logs") {
-          self.errorLogger.clearLogs()
-        }
-        .foregroundColor(.red)
+        HStack(spacing: 16) {
+          Button("Clear Logs") {
+            self.errorLogger.clearLogs()
+          }
+          .foregroundColor(.red)
 
-        if let exportURL = errorLogger.exportLogs() {
-          Button("Export") {
-            NSWorkspace.shared.selectFile(exportURL.path, inFileViewerRootedAtPath: "")
+          if let exportURL = errorLogger.exportLogs() {
+            Button("Export") {
+              NSWorkspace.shared.selectFile(exportURL.path, inFileViewerRootedAtPath: "")
+            }
           }
         }
       }

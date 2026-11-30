@@ -1,4 +1,8 @@
+#if canImport(AppKit)
 import AppKit
+#elseif canImport(UIKit)
+import UIKit
+#endif
 import Combine
 import Foundation
 import Network
@@ -104,6 +108,7 @@ class URLValidator: ObservableObject {
   }
 
   private func showURLError(_ urlString: String) {
+    #if os(macOS)
     let alert = NSAlert()
     alert.messageText = "Unable to Open Link"
     alert.informativeText =
@@ -111,6 +116,7 @@ class URLValidator: ObservableObject {
     alert.alertStyle = .warning
     alert.addButton(withTitle: "OK")
     alert.runModal()
+    #endif
   }
 
   // MARK: - Local Help Content
@@ -135,13 +141,15 @@ struct SafeLink: View {
       Button(self.fallbackTitle) {
         self.fallbackAction()
       }
-      .buttonStyle(.link)
+      .buttonStyle(.plain)
+      .underline()
       .foregroundColor(.orange)
     } else {
       Button(self.title) {
         self.urlValidator.openSafely(self.urlString, fallback: self.fallbackAction)
       }
-      .buttonStyle(.link)
+      .buttonStyle(.plain)
+      .underline()
     }
   }
 }

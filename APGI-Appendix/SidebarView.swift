@@ -1,10 +1,15 @@
+#if canImport(AppKit)
 import AppKit
+#elseif canImport(UIKit)
+import UIKit
+#endif
 import SwiftUI
 
 struct SidebarView: View {
   @Binding var selectedTab: Tab
   @State private var searchText = ""
   @State private var expandedSections: Set<NavigationSection> = [.foundations]
+  @State private var showingSettings = false
 
   var body: some View {
     VStack(spacing: 0) {
@@ -74,12 +79,26 @@ struct SidebarView: View {
       Divider()
 
       HStack(spacing: APGISpacing.md) {
+        #if os(macOS)
         SettingsLink {
           Label("Settings", systemImage: "gear")
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Open settings window")
         .accessibilityHint("Configure application preferences")
+        #else
+        Button {
+          self.showingSettings = true
+        } label: {
+          Label("Settings", systemImage: "gear")
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Open settings")
+        .accessibilityHint("Configure application preferences")
+        .sheet(isPresented: self.$showingSettings) {
+          NavigationStack { EnhancedSettingsView() }
+        }
+        #endif
 
         Spacer()
 
@@ -99,7 +118,11 @@ struct SidebarView: View {
       .padding(APGISpacing.lg)
       .background(.ultraThinMaterial)
     }
+    #if os(macOS)
     .frame(minWidth: 240, idealWidth: 280)
+    #else
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    #endif
     .background(Color.white.opacity(0.95))
     .onReceive(NotificationCenter.default.publisher(for: .toggleAllSections)) { _ in
       if self.expandedSections.count == NavigationSection.allCases.count {

@@ -1,4 +1,9 @@
+#if os(macOS)
+#if canImport(AppKit)
 import AppKit
+#elseif canImport(UIKit)
+import UIKit
+#endif
 import SwiftUI
 
 // MARK: - Window Manager
@@ -144,3 +149,13 @@ extension WindowManager: NSWindowDelegate {
     }
   }
 }
+
+#else
+@MainActor
+final class WindowManager {
+  static let shared = WindowManager()
+  func showHelpWindow(content: String) {}
+  func showWhatsNewWindow() {}
+  func showQuickStartWindow() {}
+}
+#endif

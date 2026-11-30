@@ -1,4 +1,9 @@
+#if os(macOS)
+#if canImport(AppKit)
 import AppKit
+#elseif canImport(UIKit)
+import UIKit
+#endif
 import Combine
 import Foundation
 import SwiftUI
@@ -284,3 +289,14 @@ class RestorableAppDelegate: NSObject, NSApplicationDelegate {
     }
   }
 }
+
+#else
+import Combine
+
+final class WindowStateRestorationManager: ObservableObject {
+  static let shared = WindowStateRestorationManager()
+  @Published var restoredWindows: [AnyObject] = []
+  func restoreWindowStates() {}
+  func clearWindowStates() { restoredWindows.removeAll() }
+}
+#endif

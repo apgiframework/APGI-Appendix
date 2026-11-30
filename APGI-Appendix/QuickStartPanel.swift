@@ -106,7 +106,9 @@ struct QuickStartPanel: View {
 
         Button("View Shortcuts") {
           // Show keyboard shortcuts
+          #if os(macOS)
           NSApp.sendAction(Selector(("showKeyCommands:")), to: nil, from: nil)
+          #endif
         }
         .buttonStyle(.bordered)
       }

@@ -116,6 +116,7 @@ struct WhatsNewView: View {
   }
 
   private func showLocalDocumentation() {
+    #if os(macOS)
     let docContent = URLValidator.shared.getLocalHelpContent()
 
     let docWindow = NSWindow(
@@ -141,9 +142,12 @@ struct WhatsNewView: View {
 
     docWindow.contentView = NSHostingView(rootView: docView)
     docWindow.makeKeyAndOrderFront(nil)
+
+    #endif
   }
 
   private func showLocalSupport() {
+    #if os(macOS)
     let alert = NSAlert()
     alert.messageText = "APGI Appendix Support"
     alert.informativeText = """
@@ -164,6 +168,8 @@ struct WhatsNewView: View {
     alert.alertStyle = .informational
     alert.addButton(withTitle: "OK")
     alert.runModal()
+
+    #endif
   }
 }
 

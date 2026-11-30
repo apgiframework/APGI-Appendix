@@ -20,16 +20,23 @@ struct GuidedTour: View {
         // Progress bar
         self.progressBar
 
-        // Main content
-        if self.manager.currentStep < self.manager.steps.count {
-          self.stepView(
-            self.manager.steps[self.manager.currentStep], index: self.manager.currentStep)
+        ScrollView(.vertical) {
+          if self.manager.currentStep < self.manager.steps.count {
+            self.stepView(
+              self.manager.steps[self.manager.currentStep], index: self.manager.currentStep)
+          }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
 
         // Navigation buttons
         self.navigationButtons
       }
-      .padding(.bottom, 40)
+      #if os(macOS)
+      .padding(.bottom, 24)
+      #else
+      .padding(.bottom, 8)
+      #endif
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
     .onAppear {
       withAnimation(.easeInOut(duration: 0.5).delay(0.3)) {
@@ -53,20 +60,20 @@ struct GuidedTour: View {
           .animation(.spring(response: 0.3), value: self.manager.currentStep)
       }
     }
-    .padding(.horizontal, 40)
-    .padding(.top, 20)
+    .padding(.horizontal, 16)
+    .padding(.top, 12)
   }
 
   // MARK: - Step View
 
   private func stepView(_ step: OnboardingStep, index _: Int) -> some View {
-    VStack(spacing: 24) {
-      Spacer()
+    VStack(spacing: 20) {
       self.stepIconView(step: step)
       self.stepContentView(step: step)
       self.stepTipsView(step: step)
-      Spacer()
     }
+    .frame(maxWidth: .infinity)
+    .padding(.vertical, 16)
   }
 
   private func stepIconView(step: OnboardingStep) -> some View {
@@ -88,6 +95,9 @@ struct GuidedTour: View {
     VStack(spacing: 12) {
       Text(step.title)
         .font(.system(size: 28, weight: .bold, design: .rounded))
+        .lineLimit(2)
+        .minimumScaleFactor(0.7)
+        .multilineTextAlignment(.center)
         .foregroundColor(.white)
       Text(step.subtitle)
         .font(.system(size: 16, weight: .medium))
@@ -96,7 +106,8 @@ struct GuidedTour: View {
         .font(.system(size: 14))
         .foregroundColor(.white.opacity(0.9))
         .multilineTextAlignment(.center)
-        .padding(.horizontal, 40)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 20)
     }
     .scaleEffect(self.animateContent ? 1 : 0.5)
     .opacity(self.animateContent ? 1 : 0)
@@ -112,6 +123,8 @@ struct GuidedTour: View {
           Text(tip)
             .font(.system(size: 13))
             .foregroundColor(.white.opacity(0.9))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
         }
         .offset(x: self.animateContent ? 0 : -20)
         .opacity(self.animateContent ? 1 : 0)
@@ -121,7 +134,7 @@ struct GuidedTour: View {
         )
       }
     }
-    .padding(.horizontal, 60)
+    .padding(.horizontal, 20)
     .padding(.top, 8)
     .offset(y: self.animateContent ? 0 : 20)
     .opacity(self.animateContent ? 1 : 0)
@@ -167,8 +180,9 @@ struct GuidedTour: View {
       .buttonStyle(.borderedProminent)
       .foregroundColor(.white)
     }
-    .padding(.horizontal, 40)
-    .padding(.bottom, 20)
+    .padding(.horizontal, 16)
+    .padding(.top, 8)
+    .padding(.bottom, 12)
   }
 }
 

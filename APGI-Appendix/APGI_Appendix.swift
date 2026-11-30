@@ -1,4 +1,8 @@
+#if canImport(AppKit)
 import AppKit
+#elseif canImport(UIKit)
+import UIKit
+#endif
 import Combine
 import SwiftUI
 
@@ -6,7 +10,9 @@ import SwiftUI
 
 @main
 struct APGIAppendixApp: App {
+#if os(macOS)
   @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+#endif
   @StateObject private var themeManager = ThemeManager.shared
   @StateObject private var onboardingManager = OnboardingManager.shared
   @StateObject private var navigationManager = KeyboardNavigationManager.shared
@@ -81,6 +87,7 @@ struct APGIAppendixApp: App {
       }
     }
 
+    #if os(macOS)
     Window("Neural Timeline", id: "timeline") {
       IgnitionTimelineView()
         .applyTheme()
@@ -112,6 +119,7 @@ struct APGIAppendixApp: App {
         .environmentObject(self.themeManager)
         .environmentObject(self.bookmarkManager)
     }
+    #endif
   }
 
   private func showHelp() {
@@ -137,6 +145,7 @@ struct APGIAppendixApp: App {
 
 // MARK: - App Delegate
 
+#if os(macOS)
 class AppDelegate: NSObject, NSApplicationDelegate {
   func applicationDidFinishLaunching(_: Notification) {
     self.setupAppearance()
@@ -188,6 +197,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     ThemeManager.shared.applyTheme()
   }
 }
+
+#endif
 
 // MARK: - Theme Toggle Button
 

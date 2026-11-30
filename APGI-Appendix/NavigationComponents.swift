@@ -1,38 +1,68 @@
 import SwiftUI
 
+enum UtilityScreen: String, Identifiable {
+  case howToUse = "How to use"
+  case settings = "Settings"
+
+  var id: String { self.rawValue }
+
+  var icon: String {
+    switch self {
+    case .howToUse: return "questionmark.circle"
+    case .settings: return "gearshape"
+    }
+  }
+}
+
 struct NavigationHeader: View {
   @Binding var selectedTab: Tab
+  @Binding var selectedUtilityScreen: UtilityScreen?
   let onTabSelected: (Tab) -> Void
 
   var body: some View {
-    VStack(spacing: 8) {
-      LazyVGrid(
-        columns: [
-          GridItem(.flexible()),
-          GridItem(.flexible()),
-          GridItem(.flexible()),
-          GridItem(.flexible()),
-          GridItem(.flexible()),
-          GridItem(.flexible()),
-          GridItem(.flexible()),
-          GridItem(.flexible()),
-          GridItem(.flexible()),
-          GridItem(.flexible())
-        ], spacing: 8
-      ) {
-        ForEach(Tab.allCases) { tab in
-          NavigationButton(
-            tab: tab,
-            isSelected: self.selectedTab == tab,
-            onTap: { self.onTabSelected(tab) }
-          )
-        }
+    VStack(spacing: 4) {
+      HStack(spacing: 8) {
+        self.utilityButton(.howToUse, title: "How to use the app")
+        self.utilityButton(.settings, title: "Settings")
       }
-      .padding(.horizontal, 16)
+      .frame(maxWidth: .infinity, alignment: .trailing)
+      .padding(.horizontal, 12)
+
+      ScrollView(.horizontal, showsIndicators: false) {
+        HStack(spacing: 6) {
+          ForEach(Tab.allCases) { tab in
+            NavigationButton(
+              tab: tab,
+              isSelected: self.selectedTab == tab && self.selectedUtilityScreen == nil,
+              onTap: { self.onTabSelected(tab) }
+            )
+          }
+        }
+        .padding(.horizontal, 8)
+      }
+      .frame(height: 48)
     }
-    .padding(.vertical, 8)
-    .background(Color(NSColor.controlBackgroundColor))
-    .shadow(radius: 1)
+    .padding(.vertical, 6)
+    .background(.bar)
+    .overlay(alignment: .top) { Divider() }
+  }
+
+  private func utilityButton(_ screen: UtilityScreen, title: String) -> some View {
+    Button {
+      self.selectedUtilityScreen = screen
+    } label: {
+      Label(title, systemImage: screen.icon)
+        .font(.subheadline.weight(.medium))
+        .lineLimit(1)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(
+          self.selectedUtilityScreen == screen ? Color.accentColor.opacity(0.14) : Color.clear,
+          in: Capsule()
+        )
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(title)
   }
 }
 
@@ -43,84 +73,21 @@ struct NavigationButton: View {
 
   var body: some View {
     Button(action: self.onTap) {
-      VStack(spacing: 4) {
+      HStack(spacing: 6) {
         Image(systemName: self.tab.icon)
-          .font(.system(size: 16, weight: self.isSelected ? .bold : .regular))
-          .foregroundColor(self.isSelected ? .blue : .primary)
-
-        Text(self.shortenedTitle)
-          .font(.system(size: 10, weight: .medium))
-          .foregroundColor(self.isSelected ? .blue : .primary)
-          .lineLimit(2)
-          .multilineTextAlignment(.center)
+          .font(.system(size: 14, weight: self.isSelected ? .semibold : .regular))
+        Text(self.tab.shortTitle)
+          .font(.caption.weight(.medium))
+          .lineLimit(1)
       }
-      .padding(.horizontal, 8)
-      .padding(.vertical, 6)
+      .foregroundStyle(self.isSelected ? Color.accentColor : Color.primary)
+      .padding(.horizontal, 10)
+      .padding(.vertical, 8)
       .background(
-        RoundedRectangle(cornerRadius: 8)
-          .fill(self.isSelected ? Color.blue.opacity(0.1) : Color.clear)
-      )
-      .overlay(
-        RoundedRectangle(cornerRadius: 8)
-          .stroke(self.isSelected ? Color.blue : Color.clear, lineWidth: 1)
+        Capsule().fill(self.isSelected ? Color.accentColor.opacity(0.12) : Color.clear)
       )
     }
-    .buttonStyle(PlainButtonStyle())
-  }
-
-  private var shortenedTitle: String {
-    let title = self.tab.rawValue
-    if title.count <= 20 {
-      return title
-    }
-
-    switch self.tab {
-    case .methodology:
-      return "Methodology"
-    case .mathematicalModel:
-      return "Mathematical Model"
-    case .apgiMapping:
-      return "APGI Mapping"
-    case .parameterIdentifiability:
-      return "Parameter Identifiability"
-    case .biologicalImplementation:
-      return "Biological Implementation"
-    case .neuromodulatorEffects:
-      return "Neuromodulator Effects"
-    case .neuromodulatoryImplementation:
-      return "Neuromodulatory Implementation"
-    case .explicitNeuromodulator:
-      return "Explicit Neuromodulator"
-    case .mappingCognitiveToApgi:
-      return "Cognitive→APGI"
-    case .apgiToCognitive:
-      return "APGI→Cognitive"
-    case .psychologicalStates:
-      return "Psychological States"
-    case .apgiToPsyState:
-      return "APGI→Psy States"
-    case .ignitionTimeline:
-      return "Timeline"
-    case .neuromodulatoryControl:
-      return "Neuromodulatory Control"
-    case .psychiatricDisorders:
-      return "Psychiatric Disorders"
-    case .disordersConditions:
-      return "Disorders & Conditions"
-    case .apgiStatement:
-      return "APGI Statement"
-    case .lifeStages:
-      return "Life Stages"
-    case .thermodynamicEfficiency:
-      return "Thermodynamic Efficiency"
-    case .epistemicStandards:
-      return "Epistemic Standards"
-    case .bibliography:
-      return "Bibliography"
-    case .glossary:
-      return "Glossary"
-    case .apgiSimulator:
-      return "APGI Simulator"
-    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(self.tab.shortTitle)
   }
 }

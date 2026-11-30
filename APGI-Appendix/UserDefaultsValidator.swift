@@ -60,28 +60,28 @@ class UserDefaultsValidator: ObservableObject {
     self.defaults.set(fontSize, forKey: "contentFontSize")
   }
 
-  func getValidatedWindowFrame(for windowId: String) -> NSRect {
+  func getValidatedWindowFrame(for windowId: String) -> CGRect {
     let key = "windowFrame_\(windowId)"
 
     guard let frameData = defaults.data(forKey: key),
       let frame = try? NSKeyedUnarchiver.unarchivedObject(ofClass: NSValue.self, from: frameData)
     else {
-      return NSRect(x: 100, y: 100, width: 1000, height: 800)  // Default
+      return CGRect(x: 100, y: 100, width: 1000, height: 800)  // Default
     }
 
-    let rect = frame.rectValue
+    let rect = frame.cgRectValue
 
     // Validate window frame
     if rect.width < 400 || rect.width > 4000 || rect.height < 300 || rect.height > 3000
       || rect.minX < -2000 || rect.minX > 4000 || rect.minY < -2000 || rect.minY > 4000 {
       self.addError(.windowFrameInvalid, value: "\(rect)")
-      return NSRect(x: 100, y: 100, width: 1000, height: 800)  // Default
+      return CGRect(x: 100, y: 100, width: 1000, height: 800)  // Default
     }
 
     return rect
   }
 
-  func setValidatedWindowFrame(_ frame: NSRect, for windowId: String) {
+  func setValidatedWindowFrame(_ frame: CGRect, for windowId: String) {
     // Validate before saving
     guard frame.width >= 400, frame.width <= 4000,
       frame.height >= 300, frame.height <= 3000,
@@ -92,7 +92,7 @@ class UserDefaultsValidator: ObservableObject {
     }
 
     let key = "windowFrame_\(windowId)"
-    let frameValue = NSValue(rect: frame)
+    let frameValue = NSValue(cgRect: frame)
 
     do {
       let frameData = try NSKeyedArchiver.archivedData(

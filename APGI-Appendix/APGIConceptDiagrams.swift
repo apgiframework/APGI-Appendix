@@ -1,4 +1,8 @@
+#if canImport(AppKit)
 import AppKit
+#elseif canImport(UIKit)
+import UIKit
+#endif
 import PDFKit
 import SwiftUI
 
@@ -27,6 +31,7 @@ struct APGIConceptDiagram: View {
   }
 }
 
+#if os(macOS)
 struct APGIPDFDiagramView: NSViewRepresentable {
   let resourceName: String
 
@@ -48,3 +53,26 @@ struct APGIPDFDiagramView: NSViewRepresentable {
     nsView.document = PDFDocument(url: url)
   }
 }
+#else
+struct APGIPDFDiagramView: UIViewRepresentable {
+  let resourceName: String
+
+  func makeUIView(context: Context) -> PDFView {
+    let pdfView = PDFView()
+    pdfView.autoScales = true
+    pdfView.displayMode = .singlePage
+    pdfView.displayDirection = .vertical
+    pdfView.displaysPageBreaks = false
+    pdfView.backgroundColor = .clear
+    return pdfView
+  }
+
+  func updateUIView(_ uiView: PDFView, context: Context) {
+    guard let url = Bundle.main.url(forResource: resourceName, withExtension: "pdf") else {
+      uiView.document = nil
+      return
+    }
+    uiView.document = PDFDocument(url: url)
+  }
+}
+#endif

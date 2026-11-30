@@ -1,4 +1,8 @@
+#if canImport(AppKit)
 import AppKit
+#elseif canImport(UIKit)
+import UIKit
+#endif
 import Combine
 import PDFKit
 import SwiftUI
@@ -11,6 +15,7 @@ struct MainContentView: View {
   @State private var selectedCategory: ContentCategory? = Tab.methodology.category
   @State private var selectedSection: ContentSection? = .methodology
   @State private var selectedTab: Tab = .methodology
+  @State private var selectedUtilityScreen: UtilityScreen?
   @State private var showInspector = true
   @State private var columnVisibility = NavigationSplitViewVisibility.all
   @State private var searchPresented: Bool = false
@@ -31,27 +36,43 @@ struct MainContentView: View {
       self.detailView
     }
 
+    #if os(macOS)
+    let sizedView = navSplitView.frame(minWidth: 700, minHeight: 500)
+    #else
+    let sizedView = navSplitView.frame(maxWidth: .infinity, maxHeight: .infinity)
+    #endif
+
     let configuredView =
-      navSplitView
-      .frame(minWidth: 1000, minHeight: 700)
+      sizedView
       .environmentObject(self.bookmarkManager)
       .onAppear {
         self.sidebarFocused = true
         // Sync initial sidebar visibility from settings
+        #if os(iOS)
+        self.columnVisibility = .detailOnly
+        #else
         self.columnVisibility = self.themeManager.sidebarVisible ? .all : .detailOnly
+        #endif
       }
       .onChange(of: self.themeManager.sidebarVisible) { _, newValue in
+        #if os(iOS)
+        self.columnVisibility = .detailOnly
+        #else
         self.columnVisibility = newValue ? .all : .detailOnly
+        #endif
       }
       .onChange(of: self.columnVisibility) { _, newValue in
         // Sync back to settings if user manually toggles sidebar (e.g. via system shortcut)
+        #if os(macOS)
         self.themeManager.sidebarVisible = (newValue != .detailOnly)
+        #endif
       }
 
     let withCategoryChanges =
       configuredView
       .onChange(of: self.selectedSection) { _, newValue in
         guard let newValue = newValue else { return }
+        self.selectedUtilityScreen = nil
         // Update category when section changes
         self.selectedCategory = newValue.category
         // Update Handoff activity when section changes
@@ -97,7 +118,7 @@ struct MainContentView: View {
       }
       .onReceive(NotificationCenter.default.publisher(for: .navigateToTab)) { notification in
         if let tab = notification.object as? Tab {
-          self.selectedSection = tab
+          self.selectTab(tab)
           self.selectedCategory = tab.category
         }
       }
@@ -107,6 +128,7 @@ struct MainContentView: View {
         }
       }
 
+    #if os(macOS)
     let withExport =
       withSearch
       .onReceive(NotificationCenter.default.publisher(for: .exportPDF)) { _ in
@@ -147,6 +169,9 @@ struct MainContentView: View {
           }
         }
       }
+    #else
+    let withExport = withSearch
+    #endif
 
     return
       (withExport
@@ -164,8 +189,7 @@ struct MainContentView: View {
       }
       .onReceive(NotificationCenter.default.publisher(for: .scrollToTables)) { notification in
         if let tab = notification.object as? Tab {
-          self.selectedSection = tab
-          self.selectedCategory = tab.category
+          self.selectTab(tab)
         }
       }
       .onReceive(
@@ -191,7 +215,7 @@ struct MainContentView: View {
     SidebarView(
       selectedTab: Binding(
         get: { self.selectedSection ?? .methodology },
-        set: { self.selectedSection = $0 }
+        set: { self.selectTab($0) }
       )
     )
     .navigationSplitViewColumnWidth(min: 240, ideal: 280, max: 350)
@@ -208,7 +232,17 @@ struct MainContentView: View {
     ZStack {
       Color.spaceBlack.ignoresSafeArea()
 
-      if let section = selectedSection {
+      if let utilityScreen = selectedUtilityScreen {
+        Group {
+          switch utilityScreen {
+          case .howToUse:
+            HowToUseView()
+          case .settings:
+            EnhancedSettingsView()
+          }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      } else if let section = selectedSection {
         TabContentView(tab: section, selectedTab: $selectedTab)
           .id(section.id)
           .transition(.opacity.combined(with: .move(edge: .trailing)))
@@ -224,10 +258,31 @@ struct MainContentView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
       }
     }
+    .safeAreaInset(edge: .bottom, spacing: 0) {
+      NavigationHeader(
+        selectedTab: Binding(
+          get: { self.selectedSection ?? .methodology },
+          set: { self.selectTab($0) }
+        ),
+        selectedUtilityScreen: self.$selectedUtilityScreen,
+        onTabSelected: { self.selectTab($0) }
+      )
+    }
     .toolbar {
       ToolbarItem(placement: .principal) {
           APGIEquationView(fontSize: 18)
       }
+
+      #if os(iOS)
+      ToolbarItem(placement: .topBarLeading) {
+        Button {
+          self.columnVisibility = .all
+        } label: {
+          Label("Topics", systemImage: "sidebar.left")
+        }
+        .accessibilityHint("Return to the topic list")
+      }
+      #endif
 
       ToolbarItemGroup {
         NetworkStatusView()
@@ -288,6 +343,15 @@ struct MainContentView: View {
         }
       }
     }
+  }
+
+  private func selectTab(_ tab: Tab) {
+    self.selectedSection = tab
+    self.selectedCategory = tab.category
+    self.selectedUtilityScreen = nil
+    #if os(iOS)
+    self.columnVisibility = .detailOnly
+    #endif
   }
 
   @ViewBuilder
@@ -449,6 +513,7 @@ struct MainContentView: View {
   // MARK: - Export Methods
 
   private func exportCurrentViewToPDF(url: URL) {
+    #if os(macOS)
     guard let selectedSection = selectedSection else {
       self.showExportError(message: "No section selected for export")
       return
@@ -474,27 +539,42 @@ struct MainContentView: View {
           error, context: "ContentCacheManager", function: #function, file: #file, line: #line)
       }
     }
+
+    #else
+    // File export and printing use macOS panels.
+    #endif
   }
 
   private func showExportSuccess(message: String) {
+    #if os(macOS)
     let alert = NSAlert()
     alert.messageText = "Export Successful"
     alert.informativeText = message
     alert.alertStyle = .informational
     alert.addButton(withTitle: "OK")
     alert.runModal()
+
+    #else
+    // File export and printing use macOS panels.
+    #endif
   }
 
   private func showExportError(message: String) {
+    #if os(macOS)
     let alert = NSAlert()
     alert.messageText = "Export Failed"
     alert.informativeText = message
     alert.alertStyle = .critical
     alert.addButton(withTitle: "OK")
     alert.runModal()
+
+    #else
+    // File export and printing use macOS panels.
+    #endif
   }
 
   private func exportToPDF() {
+    #if os(macOS)
     let panel = NSSavePanel()
     panel.allowedContentTypes = [.pdf]
     panel.nameFieldStringValue = "\(self.selectedSection?.rawValue ?? "section").pdf"
@@ -503,9 +583,14 @@ struct MainContentView: View {
         self.exportCurrentViewToPDF(url: url)
       }
     }
+
+    #else
+    // File export and printing use macOS panels.
+    #endif
   }
 
   private func exportToText() {
+    #if os(macOS)
     let panel = NSSavePanel()
     panel.allowedContentTypes = [.plainText]
     panel.nameFieldStringValue = "\(self.selectedSection?.rawValue ?? "section").txt"
@@ -521,6 +606,10 @@ struct MainContentView: View {
         }
       }
     }
+
+    #else
+    // File export and printing use macOS panels.
+    #endif
   }
 
   private func copyCitationForCurrentSection() {
@@ -560,6 +649,7 @@ struct MainContentView: View {
   }
 
   private func printCurrentSection() {
+    #if os(macOS)
     guard let selectedSection = selectedSection else {
       self.showExportError(message: "No section selected for printing")
       return
@@ -585,6 +675,10 @@ struct MainContentView: View {
       // Run the print operation
       printOperation.run()
     }
+
+    #else
+    // File export and printing use macOS panels.
+    #endif
   }
 
   private struct DetailContentView: View {

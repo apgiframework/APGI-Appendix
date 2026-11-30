@@ -283,6 +283,7 @@ private enum BrainRegionsSceneLoader {
   }
 }
 
+#if os(macOS)
 private struct BrainRegionsSceneView: NSViewRepresentable {
   let highlighted: [BrainRegion]
 
@@ -349,7 +350,7 @@ private struct BrainRegionsSceneView: NSViewRepresentable {
         cameraNode.camera = SCNCamera()
         cameraNode.camera?.zNear = max(0.01, Double(radius) * 0.01)
         cameraNode.camera?.zFar = max(1000, Double(radius) * 20)
-        let cameraDistance = max(2.5 as CGFloat, radius * (2.2 as CGFloat))
+        let cameraDistance = max(2.5 as Float, Float(radius) * 2.2)
         cameraNode.position = SCNVector3(center.x, center.y, center.z + cameraDistance)
         cameraNode.look(at: center)
         scene.rootNode.addChildNode(cameraNode)
@@ -363,7 +364,7 @@ private struct BrainRegionsSceneView: NSViewRepresentable {
         key.light = SCNLight()
         key.light?.type = .omni
         key.light?.intensity = 900
-        let keyPos = SCNVector3(center.x + radius, center.y + radius, center.z + radius)
+        let keyPos = SCNVector3(center.x + Float(radius), center.y + Float(radius), center.z + Float(radius))
         key.position = keyPos
         scene.rootNode.addChildNode(key)
 
@@ -371,7 +372,7 @@ private struct BrainRegionsSceneView: NSViewRepresentable {
         fill.light = SCNLight()
         fill.light?.type = .omni
         fill.light?.intensity = 450
-        let fillPos = SCNVector3(center.x - radius, center.y, center.z + radius)
+        let fillPos = SCNVector3(center.x - Float(radius), center.y, center.z + Float(radius))
         fill.position = fillPos
         scene.rootNode.addChildNode(fill)
 
@@ -408,7 +409,133 @@ private struct BrainRegionsSceneView: NSViewRepresentable {
     }
   }
 }
+#else
+private struct BrainRegionsSceneView: UIViewRepresentable {
+  let highlighted: [BrainRegion]
 
+  func makeUIView(context: Context) -> SCNView {
+    let view = SCNView()
+    view.backgroundColor = .clear
+    view.allowsCameraControl = true
+    view.autoenablesDefaultLighting = true
+    view.rendersContinuously = true
+    view.antialiasingMode = .multisampling4X
+
+    if let scene = BrainRegionsSceneLoader.loadScene() {
+      view.scene = scene
+      context.coordinator.captureBaseMaterials(from: scene)
+      context.coordinator.configureSceneIfNeeded(scene, in: view)
+      context.coordinator.applyHighlight(self.highlighted, in: scene)
+    }
+
+    return view
+  }
+
+  func updateUIView(_ nsView: SCNView, context: Context) {
+    guard let scene = nsView.scene else {
+      if let scene = BrainRegionsSceneLoader.loadScene() {
+        nsView.scene = scene
+        context.coordinator.captureBaseMaterials(from: scene)
+        context.coordinator.configureSceneIfNeeded(scene, in: nsView)
+        context.coordinator.applyHighlight(self.highlighted, in: scene)
+      }
+      return
+    }
+
+    context.coordinator.configureSceneIfNeeded(scene, in: nsView)
+    context.coordinator.applyHighlight(self.highlighted, in: scene)
+  }
+
+  func makeCoordinator() -> Coordinator {
+    Coordinator()
+  }
+
+  final class Coordinator {
+    private var baseMaterialsByNodeName: [String: [SCNMaterial]] = [:]
+    private var didConfigureScene = false
+
+    func captureBaseMaterials(from scene: SCNScene) {
+      guard self.baseMaterialsByNodeName.isEmpty else { return }
+
+      scene.rootNode.enumerateChildNodes { node, _ in
+        guard let name = node.name, let materials = node.geometry?.materials else {
+          return
+        }
+        self.baseMaterialsByNodeName[name] = materials.map { $0.copy() as? SCNMaterial ?? $0 }
+      }
+    }
+
+    func configureSceneIfNeeded(_ scene: SCNScene, in view: SCNView) {
+      guard !self.didConfigureScene else { return }
+
+      if let cameraNode = scene.rootNode.enumerateHierarchyFirst(where: { $0.camera != nil }) {
+        view.pointOfView = cameraNode
+      } else {
+        let (center, radius) = scene.rootNode.approximateBounds()
+        let cameraNode = SCNNode()
+        cameraNode.camera = SCNCamera()
+        cameraNode.camera?.zNear = max(0.01, Double(radius) * 0.01)
+        cameraNode.camera?.zFar = max(1000, Double(radius) * 20)
+        let cameraDistance = max(2.5 as Float, Float(radius) * 2.2)
+        cameraNode.position = SCNVector3(center.x, center.y, center.z + cameraDistance)
+        cameraNode.look(at: center)
+        scene.rootNode.addChildNode(cameraNode)
+        view.pointOfView = cameraNode
+      }
+
+      if scene.rootNode.enumerateHierarchyFirst(where: { $0.light != nil }) == nil {
+        let (center, radius) = scene.rootNode.approximateBounds()
+
+        let key = SCNNode()
+        key.light = SCNLight()
+        key.light?.type = .omni
+        key.light?.intensity = 900
+        let keyPos = SCNVector3(center.x + Float(radius), center.y + Float(radius), center.z + Float(radius))
+        key.position = keyPos
+        scene.rootNode.addChildNode(key)
+
+        let fill = SCNNode()
+        fill.light = SCNLight()
+        fill.light?.type = .omni
+        fill.light?.intensity = 450
+        let fillPos = SCNVector3(center.x - Float(radius), center.y, center.z + Float(radius))
+        fill.position = fillPos
+        scene.rootNode.addChildNode(fill)
+
+        let ambient = SCNNode()
+        ambient.light = SCNLight()
+        ambient.light?.type = .ambient
+        ambient.light?.intensity = 250
+        scene.rootNode.addChildNode(ambient)
+      }
+
+      self.didConfigureScene = true
+    }
+
+    func applyHighlight(_ regions: [BrainRegion], in scene: SCNScene) {
+      let highlightNames = Set(regions.map { $0.nodeName })
+
+      scene.rootNode.enumerateChildNodes { node, _ in
+        guard let name = node.name, let geometry = node.geometry else {
+          return
+        }
+
+        if highlightNames.contains(name) {
+          geometry.materials = geometry.materials.map { material in
+            let updated = material.copy() as? SCNMaterial ?? material
+            updated.emission.contents = NSColor.systemYellow
+            updated.emission.intensity = 0.85
+            updated.lightingModel = .physicallyBased
+            return updated
+          }
+        } else if let base = baseMaterialsByNodeName[name] {
+          geometry.materials = base.map { $0.copy() as? SCNMaterial ?? $0 }
+        }
+      }
+    }
+  }
+}
+#endif
 extension BrainRegion {
   fileprivate var nodeName: String {
     rawValue
@@ -441,14 +568,14 @@ extension SCNNode {
       let localMax = geometry.boundingBox.max
 
       let corners = [
-        SCNVector3(localMin.x, localMin.y, localMin.z),
-        SCNVector3(localMin.x, localMin.y, localMax.z),
-        SCNVector3(localMin.x, localMax.y, localMin.z),
-        SCNVector3(localMin.x, localMax.y, localMax.z),
-        SCNVector3(localMax.x, localMin.y, localMin.z),
-        SCNVector3(localMax.x, localMin.y, localMax.z),
-        SCNVector3(localMax.x, localMax.y, localMin.z),
-        SCNVector3(localMax.x, localMax.y, localMax.z)
+        SCNVector3(Float(localMin.x), Float(localMin.y), Float(localMin.z)),
+        SCNVector3(Float(localMin.x), Float(localMin.y), Float(localMax.z)),
+        SCNVector3(Float(localMin.x), Float(localMax.y), Float(localMin.z)),
+        SCNVector3(Float(localMin.x), Float(localMax.y), Float(localMax.z)),
+        SCNVector3(Float(localMax.x), Float(localMin.y), Float(localMin.z)),
+        SCNVector3(Float(localMax.x), Float(localMin.y), Float(localMax.z)),
+        SCNVector3(Float(localMax.x), Float(localMax.y), Float(localMin.z)),
+        SCNVector3(Float(localMax.x), Float(localMax.y), Float(localMax.z))
       ]
 
       for corner in corners {
@@ -482,7 +609,7 @@ extension SCNNode {
     let diameter = sqrt(distSq)
     let radius = max(0.1 as CGFloat, diameter / 2)
 
-    let center = SCNVector3(x: cx, y: cy, z: cz)
+    let center = SCNVector3(x: Float(cx), y: Float(cy), z: Float(cz))
     return (center, radius)
   }
 }

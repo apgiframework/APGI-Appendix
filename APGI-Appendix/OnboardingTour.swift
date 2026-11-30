@@ -1,4 +1,8 @@
+#if canImport(AppKit)
 import AppKit
+#elseif canImport(UIKit)
+import UIKit
+#endif
 import Combine
 import SwiftUI
 
@@ -270,7 +274,11 @@ struct OnboardingTourView: View {
           .transition(.opacity)
       }
     }
+    #if os(macOS)
     .frame(width: 700, height: 550)
+    #else
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    #endif
     .background(self.backgroundGradient)
     .clipShape(RoundedRectangle(cornerRadius: 20))
     .shadow(color: .black.opacity(0.15), radius: 30)

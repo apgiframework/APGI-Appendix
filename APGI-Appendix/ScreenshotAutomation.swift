@@ -1,4 +1,4 @@
-#if true
+#if os(macOS)
   import Accessibility
   import AppKit
   import CoreGraphics

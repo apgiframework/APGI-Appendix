@@ -1,4 +1,8 @@
+#if canImport(AppKit)
 import AppKit
+#elseif canImport(UIKit)
+import UIKit
+#endif
 import Combine
 import CoreSpotlight
 import SwiftUI
@@ -173,7 +177,7 @@ struct SettingsView: View {
         Label("About", systemImage: "info.circle")
       }
     }
-    .frame(width: 500, height: 400)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
   }
 
   private func clearAllBookmarks() {
@@ -252,69 +256,70 @@ struct PrivacySettingsView: View {
   @State private var showingClearConfirmation = false
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 20) {
-      Text("Privacy & Data")
-        .font(.title2.bold())
-        .padding(.bottom)
+    ScrollView {
+      VStack(alignment: .leading, spacing: 20) {
+        Text("Privacy & Data")
+          .font(.title2.bold())
+          .padding(.bottom)
 
-      // Note: Auto-update checks removed - app no longer depends on external API
+        // Note: Auto-update checks removed - app no longer depends on external API
 
-      // Data Collection Controls
-      VStack(alignment: .leading, spacing: 12) {
-        Text("Data Collection")
-          .font(.headline)
+        // Data Collection Controls
+        VStack(alignment: .leading, spacing: 12) {
+          Text("Data Collection")
+            .font(.headline)
 
-        Toggle("Enable Spotlight indexing", isOn: $enableSpotlightIndexing)
-          .help("Allow content to appear in macOS Spotlight search results")
+          Toggle("Enable Spotlight indexing", isOn: $enableSpotlightIndexing)
+            .help("Allow content to appear in macOS Spotlight search results")
 
-        Toggle("Enable memory monitoring", isOn: $enableMemoryMonitoring)
-          .help("Track memory usage for performance diagnostics (uses minimal resources)")
+          Toggle("Enable memory monitoring", isOn: $enableMemoryMonitoring)
+            .help("Track memory usage for performance diagnostics (uses minimal resources)")
 
-        Toggle("Redact sensitive data in logs", isOn: $redactSensitiveData)
-          .help("Automatically remove potentially sensitive information from error logs")
+          Toggle("Redact sensitive data in logs", isOn: $redactSensitiveData)
+            .help("Automatically remove potentially sensitive information from error logs")
 
-        VStack(alignment: .leading, spacing: 4) {
-          Text("Log retention: \(Int(logRetentionDays)) days")
-            .font(.subheadline)
-          Slider(value: $logRetentionDays, in: 7...90, step: 1)
+          VStack(alignment: .leading, spacing: 4) {
+            Text("Log retention: \(Int(logRetentionDays)) days")
+              .font(.subheadline)
+            Slider(value: $logRetentionDays, in: 7...90, step: 1)
+          }
+        }
+
+        Divider()
+
+        // Data Management
+        VStack(alignment: .leading, spacing: 12) {
+          Text("Data Management")
+            .font(.headline)
+
+          VStack(alignment: .leading, spacing: 8) {
+            Button("Clear All App Data...") {
+              showingClearConfirmation = true
+            }
+            .foregroundColor(.red)
+            .help("Remove all bookmarks, settings, and cached data")
+
+            Text("This will reset bookmarks, appearance settings, and preferences to defaults. Log files and Spotlight index will also be cleared.")
+              .font(.caption)
+              .foregroundStyle(.secondary)
+          }
+
+          VStack(alignment: .leading, spacing: 8) {
+            Button("Reset to Factory Defaults...") {
+              showingResetConfirmation = true
+            }
+            .foregroundColor(.red)
+
+            Text("Completely reset the app to its initial state. This action cannot be undone.")
+              .font(.caption)
+              .foregroundStyle(.secondary)
+          }
         }
       }
-
-      Divider()
-
-      // Data Management
-      VStack(alignment: .leading, spacing: 12) {
-        Text("Data Management")
-          .font(.headline)
-
-        VStack(alignment: .leading, spacing: 8) {
-          Button("Clear All App Data...") {
-            showingClearConfirmation = true
-          }
-          .foregroundColor(.red)
-          .help("Remove all bookmarks, settings, and cached data")
-
-          Text("This will reset bookmarks, appearance settings, and preferences to defaults. Log files and Spotlight index will also be cleared.")
-            .font(.caption)
-            .foregroundStyle(.secondary)
-        }
-
-        VStack(alignment: .leading, spacing: 8) {
-          Button("Reset to Factory Defaults...") {
-            showingResetConfirmation = true
-          }
-          .foregroundColor(.red)
-
-          Text("Completely reset the app to its initial state. This action cannot be undone.")
-            .font(.caption)
-            .foregroundStyle(.secondary)
-        }
-      }
-
-      Spacer()
+      .padding()
+      .frame(maxWidth: .infinity, alignment: .leading)
     }
-    .padding()
-    .frame(width: 500, height: 400)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
     .alert("Clear All Data?", isPresented: $showingClearConfirmation) {
       Button("Cancel", role: .cancel) {}
       Button("Clear", role: .destructive) {
@@ -412,10 +417,9 @@ struct AdvancedSettingsView: View {
       // Content based on selected tab
       TabContent(selectedTab: self.selectedTab)
 
-      Spacer()
     }
     .padding()
-    .frame(width: 500, height: 360)
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
   }
 }
 
@@ -463,7 +467,7 @@ struct DiagnosticsView: View {
             .font(.system(size: 11, design: .monospaced))
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(8)
-            .background(Color(nsColor: .textBackgroundColor))
+            .background(APGIPlatformColor.textBackground)
             .cornerRadius(6)
         }
         .frame(maxHeight: 150)
@@ -473,14 +477,16 @@ struct DiagnosticsView: View {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(systemInfo, forType: .string)
           }
-          .buttonStyle(.link)
+          .buttonStyle(.plain)
+          .foregroundColor(.accentColor)
 
           Spacer()
 
           Button("Clear") {
             systemInfo = ""
           }
-          .buttonStyle(.link)
+          .buttonStyle(.plain)
+          .foregroundColor(.accentColor)
         }
       } else {
         VStack(spacing: 12) {

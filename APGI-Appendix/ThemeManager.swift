@@ -1,4 +1,8 @@
+#if canImport(AppKit)
 import AppKit
+#elseif canImport(UIKit)
+import UIKit
+#endif
 import Combine
 import Foundation
 import SwiftUI
@@ -79,6 +83,7 @@ class ThemeManager: ObservableObject {
   }
 
   private func setupAutoSave() {
+    #if os(macOS)
     NotificationCenter.default.addObserver(
       forName: NSApplication.didResignActiveNotification,
       object: nil,
@@ -88,9 +93,11 @@ class ThemeManager: ObservableObject {
         self?.saveSettings()
       }
     }
+    #endif
   }
 
   func applyTheme() {
+    #if os(macOS)
     switch self.selectedTheme {
     case .light:
       NSApp.appearance = NSAppearance(named: .aqua)
@@ -99,6 +106,7 @@ class ThemeManager: ObservableObject {
     case .system:
       NSApp.appearance = nil
     }
+    #endif
   }
 
   private func loadSettings() {
