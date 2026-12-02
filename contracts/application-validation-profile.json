@@ -21,7 +21,8 @@
     "bundle_identifier": "lesoto.Consciousness-Supplementary-Materials"
   },
   "platforms": [
-    "macOS 26.3 or later (single macOS target; no iOS/iPadOS)"
+    "macOS 27.0 or later (configured app target; release validation pending)",
+    "iOS 27.0 or later (configured app target; support and validation pending)"
   ],
   "interfaces": [
     {

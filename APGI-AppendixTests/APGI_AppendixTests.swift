@@ -90,7 +90,8 @@ final class APGI_AppendixTests: XCTestCase {
   private static let feedSignature =
     "Eut+pOkdJVxlWVlCj4WBF0pd8zGJVkOBxEXYqJQdsbrG476cNoOW0lTOKXhWCoM59eXjq5gLx+XIxfke0KHmyA=="
 
-  private func signedFeed(version: String = "2.1.0", keyId: String = feedKeyId,
+  private func signedFeed(
+    version: String = "2.1.0", keyId: String = feedKeyId,
     algorithm: String = "P256-ECDSA", signature: String? = feedSignature,
     downloadURL: String = "https://apgiframework.com/downloads/APGI-Appendix-2.1.0.zip"
   ) -> UpdateResponse {

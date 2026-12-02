@@ -15,21 +15,13 @@ struct SidebarView: View {
     VStack(spacing: 0) {
       VStack(spacing: APGISpacing.sm) {
         HStack {
-          Image(systemName: "brain.head.profile")
-            .font(.largeTitle)
-            .foregroundStyle(
-              LinearGradient(
-                colors: [.apgiBlue, .apgiPurple],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-              )
-            )
-            .accessibilityLabel("APGI Framework logo")
+          Image("APGILogo")
+            .resizable()
+            .scaledToFit()
+            .frame(width: 100, height: 60)
+            .accessibilityHidden(true)
 
           VStack(alignment: .leading, spacing: 2) {
-            Text("APGI")
-              .font(APGITypography.h1)
-
             Text("Consciousness Framework")
               .font(APGITypography.micro)
               .foregroundStyle(.secondary)

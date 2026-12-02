@@ -19,7 +19,7 @@
     "ExplicitNeuromodulatorsView.swift": "5cf1cef7df135b63b6b43f527292032d5f0ebc2a462ab691a93ed4dc168f7a16",
     "IgnitionTimelineView.swift": "0272581009cef00e0347ab1a654278553000927bf5ae6551469d2089d81bc3c4",
     "LifeStagesView.swift": "7c4a1c1fbcd9e63be2673e21094173038aaec9fccdc0315d3dc8d85d6e4a03ce",
-    "MainContentView.swift": "91e004482d5b34b9aaf89d6427796999878d3af14c1ac4e0d68df86f3e974054",
+    "MainContentView.swift": "454b7200bb83ec46bbbcf980dbc393c2df78327c95cce398c3b40a20fcb3d546",
     "MappingCognitiveToApgiView.swift": "325cab4f2444ac19ed5e750452d364fb8d9099865fd95cd3c35f5bb819b63f92",
     "MathematicalModelView.swift": "9f6ba226dec00f6898c7cb35966451e01881ff397a2605bc8647f3da9734aca4",
     "MethodologyView.swift": "ebf9fa23fe39bb808580f53803555668cc40cfebab834b112455aa99795f683a",
@@ -29,10 +29,10 @@
     "ProgressiveContentView.swift": "b71e35c79346177329ae443725a99fa794824b677d54ed90abefc32ae771426a",
     "PsychiatricDisordersView.swift": "d6a8e582ebbb5daf5e7c63fa3818b9389069475a028038e82d6c71c325677aca",
     "PsychologicalStatesView.swift": "394df906e3bdc2e58b43922c225c11e3a2fe17d17b165fdd7f13d8376f88264c",
-    "SidebarView.swift": "e015ff6a2ef780c9b769f9cd56cf19f419fc297dff26ee51569655cb3e952000",
+    "SidebarView.swift": "7fd6a8ea6b90c918aa7895f21e7c4ede543dd31f6da509ad6c9811e33615c94a",
     "TabContentView.swift": "aca129533c7796f904b00eb068b3811135cef671d0ea45c6143314892574dc40",
     "ThermodynamicEfficiencyView.swift": "7edd645f2ac541fc6d076ab50e15317212f9d046d6cd2058848fd8d9d2c1cefe",
-    "WhatsNewView.swift": "2a877ec0f8c6a5e95a39aafa88713961255da466a68d12b83c8b7b36d2e6823a",
+    "WhatsNewView.swift": "a37e385ad68cf7c7f5db82ac340543fb15fe7ad969ccc0ac36e462e812739221",
     "gate-table.json": "c6b6bb6cd085a7c25514849acb8884ad1b9f693240ab7ddb8e05c936d1b53d76",
     "ignition-fixtures.json": "fddb944fabbc4227ac9d63c3bdd98861bc476475d4dbe9d25c7018b0eee3108c"
   }

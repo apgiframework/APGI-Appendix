@@ -7,9 +7,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pyyaml
+      - run: python3 -m pip install -r requirements-dev.txt
       - run: python3 scripts/check_appendix_contracts.py
-      - run: python3 -m unittest scripts/test_local_evidence.py scripts/test_validation_artifacts.py
+      - run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - run: python3 scripts/check_validation_artifacts.py
       - run: python3 scripts/generate_traceability.py --check
   macos-tests:

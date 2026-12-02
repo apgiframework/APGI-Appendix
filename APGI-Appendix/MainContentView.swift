@@ -18,6 +18,9 @@ struct MainContentView: View {
   @State private var selectedUtilityScreen: UtilityScreen?
   @State private var showInspector = true
   @State private var columnVisibility = NavigationSplitViewVisibility.all
+  #if os(iOS)
+  @State private var showingTopic = false
+  #endif
   @State private var searchPresented: Bool = false
   @AppStorage("contentFontSize") private var fontSize: Double = 15.0
   @EnvironmentObject private var bookmarkManager: BookmarkManager
@@ -30,11 +33,20 @@ struct MainContentView: View {
   @FocusState private var detailFocused: Bool
 
   var body: some View {
+    #if os(iOS)
+    let navSplitView = NavigationStack {
+      self.sidebarView
+        .navigationDestination(isPresented: self.$showingTopic) {
+          self.detailView
+        }
+    }
+    #else
     let navSplitView = NavigationSplitView(columnVisibility: $columnVisibility) {
       self.sidebarView
     } detail: {
       self.detailView
     }
+    #endif
 
     #if os(macOS)
     let sizedView = navSplitView.frame(minWidth: 700, minHeight: 500)
@@ -48,16 +60,12 @@ struct MainContentView: View {
       .onAppear {
         self.sidebarFocused = true
         // Sync initial sidebar visibility from settings
-        #if os(iOS)
-        self.columnVisibility = .detailOnly
-        #else
+        #if os(macOS)
         self.columnVisibility = self.themeManager.sidebarVisible ? .all : .detailOnly
         #endif
       }
       .onChange(of: self.themeManager.sidebarVisible) { _, newValue in
-        #if os(iOS)
-        self.columnVisibility = .detailOnly
-        #else
+        #if os(macOS)
         self.columnVisibility = newValue ? .all : .detailOnly
         #endif
       }
@@ -273,17 +281,6 @@ struct MainContentView: View {
           APGIEquationView(fontSize: 18)
       }
 
-      #if os(iOS)
-      ToolbarItem(placement: .topBarLeading) {
-        Button {
-          self.columnVisibility = .all
-        } label: {
-          Label("Topics", systemImage: "sidebar.left")
-        }
-        .accessibilityHint("Return to the topic list")
-      }
-      #endif
-
       ToolbarItemGroup {
         NetworkStatusView()
 
@@ -350,7 +347,7 @@ struct MainContentView: View {
     self.selectedCategory = tab.category
     self.selectedUtilityScreen = nil
     #if os(iOS)
-    self.columnVisibility = .detailOnly
+    self.showingTopic = true
     #endif
   }
 
@@ -381,8 +378,7 @@ struct MainContentView: View {
   private var searchOverlay: some View {
     if self.searchPresented {
       SearchView(isPresented: self.$searchPresented) { tab in
-        self.selectedCategory = tab.category
-        self.selectedSection = tab
+        self.selectTab(tab)
         self.setupHandoff()
       }
     }
@@ -450,8 +446,7 @@ struct MainContentView: View {
 
   func handleDeepLink(_ url: URL) {
     if let tab = DeepLinkManager.shared.parseTab(from: url) {
-      self.selectedSection = tab
-      self.selectedCategory = tab.category
+      self.selectTab(tab)
     }
   }
 
@@ -505,8 +500,7 @@ struct MainContentView: View {
 
   private func navigateToSection(_ sectionName: String) {
     if let tab = Tab.allCases.first(where: { $0.rawValue.lowercased() == sectionName.lowercased() }) {
-      self.selectedCategory = tab.category
-      self.selectedSection = tab
+      self.selectTab(tab)
     }
   }
 

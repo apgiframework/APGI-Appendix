@@ -1,11 +1,17 @@
 import SwiftUI
 
 struct HowToUseView: View {
-  private let steps: [(String, String, String)] = [
-    ("Browse topics", "Swipe the topic bar at the bottom to explore every section, or use the sidebar on wider screens.", "books.vertical"),
-    ("Search the appendix", "Use Search in the toolbar to find terms across the framework. On Mac, press Command–F.", "magnifyingglass"),
-    ("Explore related sections", "Open a topic and follow its related sections to move through connected ideas.", "arrow.triangle.branch"),
-    ("Adjust your experience", "Open Settings to change appearance, text size, privacy, and other app preferences.", "gearshape")
+  private struct Step {
+    let title: String
+    let description: String
+    let symbol: String
+  }
+
+  private let steps: [Step] = [
+    Step(title: "Browse topics", description: "Swipe the topic bar at the bottom to explore every section, or use the sidebar on wider screens.", symbol: "books.vertical"),
+    Step(title: "Search the appendix", description: "Use Search in the toolbar to find terms across the framework. On Mac, press Command–F.", symbol: "magnifyingglass"),
+    Step(title: "Explore related sections", description: "Open a topic and follow its related sections to move through connected ideas.", symbol: "arrow.triangle.branch"),
+    Step(title: "Adjust your experience", description: "Open Settings to change appearance, text size, privacy, and other app preferences.", symbol: "gearshape")
   ]
 
   var body: some View {
@@ -22,14 +28,14 @@ struct HowToUseView: View {
         VStack(spacing: 14) {
           ForEach(Array(self.steps.enumerated()), id: \.offset) { index, step in
             HStack(alignment: .top, spacing: 14) {
-              Image(systemName: step.2)
+              Image(systemName: step.symbol)
                 .font(.title3)
                 .foregroundStyle(Color.accentColor)
                 .frame(width: 30)
               VStack(alignment: .leading, spacing: 5) {
-                Text("\(index + 1). \(step.0)")
+                Text("\(index + 1). \(step.title)")
                   .font(.headline)
-                Text(step.1)
+                Text(step.description)
                   .font(.body)
                   .foregroundStyle(.secondary)
                   .fixedSize(horizontal: false, vertical: true)

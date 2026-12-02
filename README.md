@@ -20,7 +20,7 @@ The **APGI Appendix** app is an interactive reference and learning tool that bri
 - **Interactive Demonstrations** - Timeline visualizations and simulation tools
 - **Reference Materials** - Comprehensive glossary and bibliography
 
-The app features **dynamic content loading** with remote updates for glossary terms, bibliography references, and help documentation. Network connectivity is monitored in real-time with graceful offline functionality.
+Glossary terms, bibliography references, and help documentation are bundled locally. The app monitors network connectivity and has separate network-dependent features.
 
 The app is designed for students, educators, and researchers who need quick, curated access to content related to APGI (Allostatic Precision-Gated Ignition) and neuromodulatory systems.
 
@@ -31,8 +31,8 @@ The app is designed for students, educators, and researchers who need quick, cur
 ### 2.1 System Requirements
 
 - **Platform:** macOS
-- **Minimum OS version:** macOS 26.3 (the app target's `MACOSX_DEPLOYMENT_TARGET`)
-- **Network:** Internet connection recommended for content updates and remote features; app functions offline with cached content
+- **Minimum OS version:** macOS 27.0 (the app target's `MACOSX_DEPLOYMENT_TARGET`)
+- **Network:** Bundled reference content is available offline; network-dependent features require a connection.
 - **Storage:** ~50MB for app installation; additional space for cached remote content
 
 ### 2.2 Installing the App
@@ -276,17 +276,15 @@ The **Reference Materials** category provides supporting documentation and searc
 
 ### 9.1 Available Sections
 
-- **Glossary** - Comprehensive term definitions with remote updates
-- **Bibliography** - Reference materials with remote content integration
+- **Glossary** - Bundled term definitions
+- **Bibliography** - Bundled references
 
 ### 9.2 Enhanced Glossary
 
 The **Glossary** centralizes definitions with enhanced features:
 
-- **Remote Content Integration**
-  - Automatic fetching from online sources with fallback to local content
-  - Real-time updates when network connectivity is restored
-  - Merged local and remote term definitions
+- **Local content**
+  - Definitions are bundled with the app and work offline
 
 - **Search Functionality**
   - Real-time filtering as you type
@@ -303,10 +301,8 @@ The **Glossary** centralizes definitions with enhanced features:
 
 The **Bibliography** provides:
 
-- **Remote Content Integration**
-  - Automatic fetching of updated reference lists
-  - Combined local and remote bibliography content
-  - Network-aware loading with offline fallbacks
+- **Local content**
+  - References are bundled with the app and work offline
 
 - **Advanced Search**
   - Filter by author name, year, or keywords
@@ -504,7 +500,7 @@ Access the Settings panel to customize your experience:
 
 - **Platform**: macOS native application
 - **Framework**: SwiftUI with MVVM architecture
-- **Minimum macOS Version**: macOS 26.3
+- **Minimum macOS Version**: macOS 27.0
 - **Navigation**: NavigationSplitView with three-panel layout
 - **State Management**: ObservableObject pattern with Combine publishers
 - **Networking**: NWPathMonitor for connectivity monitoring, URLSession for remote content
@@ -512,18 +508,17 @@ Access the Settings panel to customize your experience:
 
 ### 13.2 Data Management
 
-- **Content Storage**: Local structured data with remote content caching
+- **Content Storage**: Bundled reference data and local caching
 - **Table System**: Dynamic TableParser supporting multiple formats (Markdown, CSV, TSV, JSON)
 - **Search Index**: Pre-computed search indices with real-time filtering
 - **Bookmarks**: UserDefaults persistence with auto-save functionality. Optional private-CloudKit code exists but the entitlements provision no iCloud container, so nothing syncs
-- **Remote Content**: Cached glossary and bibliography with offline fallbacks
+- **Reference Content**: Bundled glossary and bibliography
 - **Settings**: AppStorage preferences with validation tools
 
 ### 13.3 Network Features
 
 - **Connectivity Monitoring**: Real-time network status with visual indicators
-- **Remote Content**: Automatic fetching from APGI API endpoints
-- **Offline Support**: Graceful degradation with cached content
+- **Offline Support**: Bundled glossary and bibliography remain available offline
 - **Retry Logic**: Exponential backoff for failed network requests
 
 ### 13.4 Performance Features
@@ -542,11 +537,11 @@ Access the Settings panel to customize your experience:
 
 - **Network Connectivity Issues**
   - Check the network status indicator in the toolbar
-  - Ensure internet connection for remote content updates
-  - Remote content (glossary, bibliography) will fallback to cached versions when offline
+  - Ensure an internet connection for network-dependent features
+  - The bundled glossary and bibliography are available offline
 
 - **Content Loading Problems**
-  - Glossary or bibliography not updating: Check network settings and try manual refresh
+  - Glossary and bibliography are bundled; they are updated with the app
   - Table parsing errors: Verify file format (Markdown, CSV, TSV, JSON supported)
   - Search not working: Content may still be indexing, try restarting the app
 
@@ -654,11 +649,16 @@ The bundled reference pack is versioned `2026.10.27` and labelled illustrative.
 Simulator outputs are synthetic. Qualified framework parity and published gate
 results are pending; local sign regression tests do not establish scientific parity.
 Treatment recommendations have been removed from the psychiatric section.
+Glossary and bibliography content is local and does not refresh from a server.
+Update manifests fail verification until a reviewed production signing key is configured;
+the in-app update checker cannot currently accept a production update.
 
-Build with Xcode supporting the macOS 26.3 deployment target:
+Build with Xcode supporting the macOS 27.0 deployment target:
 
 ```sh
+python3 -m pip install -r requirements-dev.txt
 python3 scripts/check_appendix_contracts.py
+python3 -m unittest discover -s scripts -p 'test_*.py'
 xcodebuild test -project APGI-Appendix.xcodeproj -scheme APGI-Appendix \
   -destination 'platform=macOS' -derivedDataPath build \
   CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO

@@ -192,78 +192,10 @@ struct LazyTableView: View {
 }
 
 struct LazySimulationView: View {
-  @StateObject private var simulationEngine: APGIInferenceEngine
-  @State private var engineError: String?
-
-  init() {
-    do {
-      let engine = try APGIInferenceEngine(configuration: .default)
-      self._simulationEngine = StateObject(wrappedValue: engine)
-      self.engineError = nil
-    } catch {
-      // Create a fallback engine with minimal configuration
-      do {
-        let fallbackConfig = APGIConfiguration(
-          inputSize: 32,
-          hiddenSize: 64,
-          numLevels: 2,
-          dtMs: 10.0,
-          maxWindowMs: 1000.0,
-          theta0: 0.5,
-          gamma: 0.1,
-          delta: 0.2,
-          lambdaUrg: 0.1,
-          thetaMin: 0.1,
-          thetaMax: 2.0,
-          betaTransition: 5.0,
-          hysteresis: 0.1,
-          tauMin: 0.1,
-          tauMax: 2.0,
-          tauInteroBaseline: 1.0,
-          tauExteroBaseline: 1.0,
-          precisionMin: 0.1,
-          precisionMax: 2.0,
-          alphaBroadcast: 0.1,
-          betaMaintenance: 0.01,
-          energyDepletionRate: 0.1,
-          energyMin: 0.1,
-          energyMax: 1.0,
-          allostaticIncreaseRate: 0.1,
-          allostaticDecreaseRate: 0.2,
-          allostaticMin: 0.0,
-          allostaticMax: 1.0,
-          maxRefractoryMs: 100.0,
-          historyLength: 10,
-          eps: 1e-6,
-          reservoirScaling: 1.0,
-          reservoirSparsity: 0.1,
-          precisionHistoryMax: 10
-        )
-        let fallbackEngine = try APGIInferenceEngine(configuration: fallbackConfig)
-        self._simulationEngine = StateObject(wrappedValue: fallbackEngine)
-        self.engineError =
-          "Using fallback configuration due to initialization error: \(error.localizedDescription)"
-      } catch {
-        // If even fallback fails, initialize with a bare-minimum config and report error
-        let minimalConfig = APGIConfiguration(inputSize: 1, hiddenSize: 1, numLevels: 1)
-        if let minimalEngine = try? APGIInferenceEngine(configuration: minimalConfig) {
-          self._simulationEngine = StateObject(wrappedValue: minimalEngine)
-        } else {
-          // Absolute last resort: if even minimal config fails, the app cannot function
-          // This should never happen with valid hardcoded defaults
-          fatalError("Critical: Unable to initialize APGI engine even with minimal configuration")
-        }
-        self.engineError =
-          "Critical: Failed to initialize APGI engine: \(error.localizedDescription)"
-      }
-    }
-  }
-
   var body: some View {
     LazyLoadingContainer(
       content: {
         APGISimulatorView()
-          .environmentObject(self.simulationEngine)
       },
       placeholder: {
         VStack(spacing: 12) {
