@@ -95,9 +95,8 @@ extension View {
     Group {
       if enabled {
         self
-          .background(Color.white)
-          .foregroundColor(Color.black)
-          .colorScheme(.light)
+          .background(Color.spaceBlack)
+          .foregroundStyle(.primary)
       } else {
         self
       }

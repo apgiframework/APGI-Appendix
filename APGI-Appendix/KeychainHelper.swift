@@ -18,7 +18,7 @@ class KeychainHelper {
       return cachedKey
     }
 
-    if let keyData = retrieveRaw(for: encryptionKeyTag) {
+    if let keyData = try retrieveRaw(for: encryptionKeyTag) {
       let key = SymmetricKey(data: keyData)
       self.cachedEncryptionKey = key
       return key
@@ -32,7 +32,7 @@ class KeychainHelper {
     guard
       self.saveRaw(
         data: keyData, for: self.encryptionKeyTag,
-        accessibility: kSecAttrAccessibleWhenUnlockedThisDeviceOnly)
+        accessibility: kSecAttrAccessibleWhenUnlockedThisDeviceOnly, insertOnly: true)
     else {
       throw NSError(
         domain: "KeychainHelper", code: -1,
@@ -65,34 +65,45 @@ class KeychainHelper {
   // MARK: - Raw Keychain Operations (without encryption)
 
   private func saveRaw(
-    data: Data, for key: String, accessibility: CFString = kSecAttrAccessibleWhenUnlocked
+    data: Data, for key: String, accessibility: CFString = kSecAttrAccessibleWhenUnlocked,
+    insertOnly: Bool = false
   ) -> Bool {
-    self.deleteRaw(for: key)
-
     let query: [String: Any] = [
       kSecClass as String: kSecClassGenericPassword,
-      kSecAttrAccount as String: key,
+      kSecAttrAccount as String: key
+    ]
+    let values: [String: Any] = [
       kSecValueData as String: data,
       kSecAttrAccessible as String: accessibility
     ]
-
-    let status = SecItemAdd(query as CFDictionary, nil)
-    return status == errSecSuccess
+    if !insertOnly {
+      // An update failure must leave the previous ciphertext intact.
+      let status = SecItemUpdate(query as CFDictionary, values as CFDictionary)
+      if status != errSecItemNotFound { return status == errSecSuccess }
+    }
+    let newItem = query.merging(values) { _, new in new }
+    return SecItemAdd(newItem as CFDictionary, nil) == errSecSuccess
   }
 
-  private func retrieveRaw(for key: String) -> Data? {
+  private func retrieveRaw(for key: String) throws -> Data? {
     let query: [String: Any] = [
       kSecClass as String: kSecClassGenericPassword,
       kSecAttrAccount as String: key,
       kSecReturnData as String: true,
       kSecMatchLimit as String: kSecMatchLimitOne
     ]
-
     var result: AnyObject?
     let status = SecItemCopyMatching(query as CFDictionary, &result)
+    if status == errSecItemNotFound { return nil }
+    guard status == errSecSuccess, let data = result as? Data else {
+      throw NSError(domain: NSOSStatusErrorDomain, code: Int(status == errSecSuccess ? errSecDecode : status))
+    }
+    return data
+  }
 
-    guard status == errSecSuccess else { return nil }
-    return result as? Data
+  func loadBookmarks() throws -> [String]? {
+    guard let data = try retrieveRaw(for: "APGIBookmarks") else { return nil }
+    return try JSONDecoder().decode([String].self, from: decrypt(data: data))
   }
 
   @discardableResult
@@ -130,9 +141,8 @@ class KeychainHelper {
   /// - Parameter key: Unique identifier for the data
   /// - Returns: The stored data, or nil if not found or decryption failed
   func retrieve(for key: String) -> Data? {
-    guard let encryptedData = retrieveRaw(for: key) else { return nil }
-
     do {
+      guard let encryptedData = try retrieveRaw(for: key) else { return nil }
       return try self.decrypt(data: encryptedData)
     } catch {
       logError(

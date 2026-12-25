@@ -115,7 +115,7 @@ struct SidebarView: View {
     #else
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     #endif
-    .background(Color.white.opacity(0.95))
+    .background(Color.spaceBlack)
     .onReceive(NotificationCenter.default.publisher(for: .toggleAllSections)) { _ in
       if self.expandedSections.count == NavigationSection.allCases.count {
         self.expandedSections.removeAll()

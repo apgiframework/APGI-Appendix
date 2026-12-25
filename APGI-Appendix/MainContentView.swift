@@ -26,7 +26,6 @@ struct MainContentView: View {
   @EnvironmentObject private var bookmarkManager: BookmarkManager
   @EnvironmentObject private var navigationManager: KeyboardNavigationManager
   @EnvironmentObject private var themeManager: ThemeManager
-  @State private var showUpdateCheck = false
   @State private var showKeyboardShortcuts = false
 
   @FocusState private var sidebarFocused: Bool
@@ -186,9 +185,6 @@ struct MainContentView: View {
       .onReceive(NotificationCenter.default.publisher(for: .openHelpGuide)) { _ in
         self.showHelpGuide()
       }
-      .onReceive(NotificationCenter.default.publisher(for: .checkForUpdates)) { _ in
-        self.checkForUpdates()
-      }
       .onReceive(NotificationCenter.default.publisher(for: .printCurrentSection)) { _ in
         self.printCurrentSection()
       }
@@ -207,8 +203,25 @@ struct MainContentView: View {
           self.handleIncomingHandoff(userActivity)
         }
       })
-      .sheet(isPresented: self.$showUpdateCheck) {
-        UpdateCheckView()
+      .sheet(isPresented: self.$searchPresented) {
+        SearchView(isPresented: self.$searchPresented) { tab in
+          self.selectTab(tab)
+          self.setupHandoff()
+        }
+      }
+      .alert("Bookmarks unavailable", isPresented: Binding(
+        get: { self.bookmarkManager.storageError != nil },
+        set: { if !$0 { self.bookmarkManager.storageError = nil } }
+      )) {
+        Button("OK", role: .cancel) {}
+      } message: {
+        Text(self.bookmarkManager.storageError ?? "")
+      }
+      .onReceive(NotificationCenter.default.publisher(for: .toggleBookmark)) { _ in
+        self.toggleBookmark()
+      }
+      .onReceive(NotificationCenter.default.publisher(for: .showKeyboardShortcuts)) { _ in
+        self.showKeyboardShortcuts = true
       }
       .overlay {
         if self.showKeyboardShortcuts {
@@ -374,16 +387,6 @@ struct MainContentView: View {
     // Focus mode is handled in detailContentView, not here to prevent double overlay
   }
 
-  @ViewBuilder
-  private var searchOverlay: some View {
-    if self.searchPresented {
-      SearchView(isPresented: self.$searchPresented) { tab in
-        self.selectTab(tab)
-        self.setupHandoff()
-      }
-    }
-  }
-
   @State var userActivity: NSUserActivity?
 
   // MARK: - Handoff Support
@@ -461,7 +464,7 @@ struct MainContentView: View {
     if let currentIndex = sections.firstIndex(of: currentSection) {
       if currentIndex < sections.count - 1 {
         // Next section in current category
-        self.selectedSection = sections[currentIndex + 1]
+        self.selectTab(sections[currentIndex + 1])
       } else {
         // Move to next category
         let allCategories = SectionCategory.allCases
@@ -469,7 +472,7 @@ struct MainContentView: View {
           categoryIndex < allCategories.count - 1 {
           let nextCategory = allCategories[categoryIndex + 1]
           self.selectedCategory = nextCategory
-          self.selectedSection = nextCategory.sections.first
+          if let tab = nextCategory.sections.first { self.selectTab(tab) }
         }
       }
     }
@@ -484,7 +487,7 @@ struct MainContentView: View {
     if let currentIndex = sections.firstIndex(of: currentSection) {
       if currentIndex > 0 {
         // Previous section in current category
-        self.selectedSection = sections[currentIndex - 1]
+        self.selectTab(sections[currentIndex - 1])
       } else {
         // Move to previous category
         let allCategories = SectionCategory.allCases
@@ -492,7 +495,7 @@ struct MainContentView: View {
           categoryIndex > 0 {
           let prevCategory = allCategories[categoryIndex - 1]
           self.selectedCategory = prevCategory
-          self.selectedSection = prevCategory.sections.last
+          if let tab = prevCategory.sections.last { self.selectTab(tab) }
         }
       }
     }
@@ -636,10 +639,6 @@ struct MainContentView: View {
   private func showLocalHelp() {
     let helpContent = URLValidator.shared.getLocalHelpContent()
     WindowManager.shared.showHelpWindow(content: helpContent)
-  }
-
-  private func checkForUpdates() {
-    self.showUpdateCheck = true
   }
 
   private func printCurrentSection() {

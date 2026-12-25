@@ -2,50 +2,44 @@ import SwiftUI
 
 struct MathematicalModelView: View {
   private let modelBody = """
-    The Allostatic Precision-Gated Ignition Framework provides a quantitative framework for understanding the dynamics of conscious access. It integrates three core components—State Variables, Dynamics and Empirically Constrained Parameters—to capture the interplay between surprise accumulation, threshold adaptation and the probability of conscious ignition.
+    Scope and status
+    APGI is a computational theory of access consciousness: information availability for flexible report, decision and deliberate control. It does not, by itself, establish phenomenal consciousness or subjective experience. Its minimal core has two load-bearing commitments: access has a steep probabilistic transition near a decision boundary, and the decision threshold is dynamically regulated by metabolic cost and expected information value.
 
-    State Variables
-    The model employs three central state variables to represent the system's real-time state:
+    Minimal core: standardized errors and precision
+    Exteroceptive and interoceptive prediction errors are standardized against modality-specific reference statistics that exclude the current sample. The reference windows are 5 s and 10 s, respectively. Standardization and precision estimation use separate estimators.
+    zᵉₜ = (εᵉₜ − μᵉ_ref,t) / (σᵉ_ref,t + ε_stab)
+    zⁱ_eff,t = zⁱₜ + β_DA(t)
+    Π_raw = 1 / (Σ + ε_stab);  Π = clip(Π_raw, 0.1, 10)
+    Π_rel = Π_eff / Π̄
 
-    * Precision-Weighted Surprise (Sₜ): This variable continuously accumulates incoming information, weighting prediction errors by their perceived reliability. It reflects the urgency and importance of sensory and interoceptive signals, determining whether they warrant conscious attention. Sₜ is a latent computational variable that must be inferred from neural and behavioral data (e.g. parietal ramping, pupil dilation, reaction times), not directly observed.
+    Minimal core: centered drive and accumulation
+    The core combines both channels additively. The excess-magnitude correction centers stimulus-free drive at zero; S may therefore be negative. Precision is normalized after clamping.
+    |z|_ex = |z| − m₀;  m₀ = √(2/π) ≈ 0.7979
+    S_inst(t) = Πᵉ_rel,eff(t)|zᵉₜ|_ex + Πⁱ_rel,eff(t)|zⁱ_eff,t|_ex
+    Sₜ₊₁ = (1 − λ)Sₜ + λS_inst(t);  λ = 1 − exp(−dt/τ_S)
+    τ_S = 0.3 s (working range 0.2–0.5 s); dt ≤ min(τ_S, τ_θ, τ_Π)/10. With a reservoir, τ_res is included in the step-size bound.
 
-    * Dynamic Ignition Threshold (θₜ): A flexible threshold that adapts over time. For conscious access to occur, the accumulated surprise (Sₜ) must exceed this threshold which itself evolves based on recent activity and neurochemical modulation.
+    Allostatic threshold
+    Cost and expected information value regulate the threshold. A sampled ignition adds the fitted slow increment once; exact exponential recovery follows the allostatic update. θ_floor is 0 by default. The canonical θ₀ default is 0.35 AU with working band 0.25–0.85 AU; θₜ can temporarily leave that band.
+    C(t) = c₁S(t) + c₂B(t−1) [+ c₃‖aₜ‖]
+    V(t) = v₁|zᵉₜ| + v₂|zⁱ_eff,t|
+    θ′ = θₜ + η_θ[C(t) − V(t)] + δ_reset·B(t)
+    θₜ₊₁ = max(θ_floor, θ₀ + (θ′ − θ₀)exp(−dt/τ_θ))
+    τ_θ = 20 s (working range 10–30 s); fitted coefficients have no adopted values. Cost and value coefficients must use commensurate units.
 
-    * Time-Varying Precision (Πₑ(t) and Πᵢ(t)): These variables quantify the reliability of external sensory (exteroceptive) and internal bodily (interoceptive) information, respectively. They dynamically adjust the influence of prediction errors on surprise accumulation.
+    Ignition and observation
+    Bₜ is a propensity, not a per-step event probability. The canonical continuous-time hazard makes event sampling invariant to the integration step. The strict hard-threshold limit is shown separately.
+    θ_eff,t = θₜ by default; declared extensions may modify this read-out without writing back to θₜ.
+    Bₜ = σ(γ_sig[Sₜ − θ_eff,t]);  γ_sig = 1/τ_σ
+    P(B(t)=1 | state) = 1 − exp(−r_max·Bₜ·dt)
+    Accessₜ = 1[Sₜ > θ_eff,t]  (strict; equality is subthreshold)
+    The declared v1.2 design point OP-V12 uses γ_sig = 7.5, θ₀ = 0.62 AU and r_max = 10 s⁻¹. It gives σ(−γ_sigθ₀) ≈ 0.0095 and a stimulus-free hazard ≈ 0.095 s⁻¹ before noise. This is a named operating point, not a replacement for the series default θ₀ = 0.35; r_max remains a design value until fitted. Every reported fit or simulation should state γ_sig·θ₀, the baseline propensity and event rate.
 
-    The precision weights (Πₑ, Πᵢ) are dynamic variables whose evolution is governed on slower timescales by neuromodulatory control inputs, as formalized in the broader APGI Framework. For the purposes of simulating the core ignition circuit, they can be treated as parameters set by tonic neuromodulator concentrations ([ACh], [NE]).
+    Temporal strata (optional extension)
+    L0–L4 are analytical sampling points on a continuous temporal gradient, not fixed anatomical modules: L0 10–100 ms; L1 100 ms–3 s; L2 1–30 min; L3 hours–days; L4 months–years. Level-specific timescales at L2–L4 are ordering priors, not established neurobiology. Temporal strata are an extension and are not required for a minimal-core test.
 
-    Surprise Accumulation
-    The rate of change in precision-weighted surprise (Sₜ) depends on incoming prediction errors (ϵₑ(t), ϵᵢ(t)), weighted by their precision (Πₑ, Πᵢ), a natural decay rate (τ) and a noise term (σ·η(t)):
-    dSₜ/dt = -Sₜ/τ + [ Πₑ · |εₑ(t)| + β · Πᵢ · |εᵢ(t)| ] + σ · η(t)
-
-    Threshold Adaptation
-    The evolution of the ignition threshold (θₜ) is shaped by its tendency to return to a baseline (θ₀), a transient post-ignition elevation (δ·B_{t-1}) and a term that lowers the threshold in response to rapidly increasing surprise (−λ·|dSₜ/dt|):
-    dθₜ/dt = γ(θ₀ − θₜ) + δ·Bₜ₋₁ − λ·|dSₜ/dt|
-
-    Ignition Probability
-    The probability of conscious ignition (Bₜ) is determined by a sigmoid function (σ) of the difference between accumulated surprise and the current threshold, with gamma_sig controlling the steepness of this transition:
-    Bₜ = σ(gamma_sig(Sₜ - θₜ))
-
-    Empirically Constrained Parameters and Control Inputs
-    The model's behavior is fine-tuned by parameters that define its characteristic time scales and sensitivities:
-    τ ≈ 200 ms: Time constant for surprise decay.
-    gamma_sig ≈ 5–10: Controls the steepness of the ignition sigmoid switch.
-    γ ≈ 2 s⁻¹: Rate of homeostatic recovery for the threshold.
-    δ ≈ 0.3–0.5·θ₀: Magnitude of post-ignition threshold elevation (refractory effect).
-    λ ≈ 0.1–0.3 (dimensionless): Sensitivity to urgency gain, scaling how rapidly increasing surprise lowers the threshold.
-    β ≈ 1.2–1.5: Context-modulated somatic bias, weighting interoceptive signals more heavily.
-    κ coefficients: Additional parameters specified in the full formalization.
-    The system is further modulated by dynamic control inputs, including ongoing prediction errors (ϵₑ(t), ϵᵢ(t)), neuromodulator concentrations ([NE], [ACh], [5-HT], [DA]) and context/task variables that adjust parameters like β. These inputs ensure the model remains adaptive to both internal states and external demands.
-
-    Parameters of the APGI Dynamical System for Simulation
-    Parameter | Description | Empirical Constraint | Neural Implementation
-    τ | Surprise decay time constant | ~200 ms | NMDA receptor decay, synaptic facilitation
-    gamma_sig | Sigmoid steepness (decision certainty) | 5–10 | Neural population gain in frontoparietal cortex
-    γ | Threshold homeostatic recovery rate | ~2 s⁻¹ | Slow adaptive currents in thalamocortical circuits
-    δ | Post-ignition refractory scalar | 0.3–0.5 · θ₀ | Short-term depression in thalamocortical loops
-    λ | Urgency gain factor (dimensionless) | 0.1–0.3 | Phasic LC-NE response to surprise rate-of-change
-    β | Somatic bias factor | 1.2–1.5 (neutral) | Ratio of LC-NE innervation density (AI/ACC vs. sensory)
+    Extensions and limits
+    Refractoriness r(t), urgency u(t), cross-channel normalization, anticipatory cost, valence Ψ, oscillatory binding, temporal strata, reservoir networks, clinical biomarkers and thermodynamic bridges are extensions or implementation hypotheses, not required ingredients of every APGI test. Protocols should name whether they test the core or an extension. No equation notation implies that the brain literally computes that equation. HEP is not established as an interoceptive-precision measure; a Lean proof, passing numerical test or coverage figure is not empirical evidence. Thermodynamic calculations do not directly measure neural efficiency, and clinical classifiers are not validated for diagnosis or treatment.
     """
 
   var body: some View {
@@ -57,84 +51,47 @@ struct MathematicalModelView: View {
       id: "mathematical-model",
       title: "Mathematical Model",
       summary:
-        "A compact dynamical system for conscious ignition: surprise accumulates, a threshold adapts, and ignition probability emerges via a sigmoid switch under neuromodulatory control.",
+        "The APGI minimal core: centered precision-weighted excess error, a dynamic allostatic threshold, and dt-invariant stochastic ignition.",
       icon: Tab.mathematicalModel.icon,
       estimatedReadingTime: "~10 min",
       conceptDiagram: nil,
       subsections: [
-        EnhancedSection.Subsection(
-          id: "state-variables",
-          title: "State Variables",
-          content: self.extractParagraphs(
-            startingAt: "State Variables",
-            untilAnyOf: ["Surprise Accumulation", "Threshold Adaptation"], from: self.modelBody),
-          category: .mathematical,
-          hasDataTable: false
-        ),
-        EnhancedSection.Subsection(
-          id: "surprise-accumulation",
-          title: "Surprise Accumulation",
-          content: self.extractParagraphs(
-            startingAt: "Surprise Accumulation", untilAnyOf: ["Threshold Adaptation"],
-            from: self.modelBody),
-          category: .mathematical,
-          hasDataTable: false
-        ),
-        EnhancedSection.Subsection(
-          id: "threshold-adaptation",
-          title: "Threshold Adaptation",
-          content: self.extractParagraphs(
-            startingAt: "Threshold Adaptation", untilAnyOf: ["Ignition Probability"],
-            from: self.modelBody),
-          category: .mathematical,
-          hasDataTable: false
-        ),
-        EnhancedSection.Subsection(
-          id: "ignition-probability",
-          title: "Ignition Probability",
-          content: self.extractParagraphs(
-            startingAt: "Ignition Probability", untilAnyOf: ["Empirically Constrained Parameters"],
-            from: self.modelBody),
-          category: .mathematical,
-          hasDataTable: false
-        ),
-        EnhancedSection.Subsection(
-          id: "parameters-table",
-          title: "Parameters (Table)",
-          content: self.extractParagraphs(
-            startingAt: "Parameters of the APGI Dynamical System for Simulation", untilAnyOf: [],
-            from: self.modelBody),
-          category: .mathematical,
-          hasDataTable: true
-        )
+        subsection("scope", "Scope and status", "Scope and status", ["Minimal core: standardized errors"]),
+        subsection("standardization", "Standardization and precision", "Minimal core: standardized errors and precision", ["Minimal core: centered drive"]),
+        subsection("drive", "Centered drive and accumulation", "Minimal core: centered drive and accumulation", ["Allostatic threshold"]),
+        subsection("threshold", "Allostatic threshold", "Allostatic threshold", ["Ignition and observation"]),
+        subsection("ignition", "Ignition and observation", "Ignition and observation", ["Temporal strata", "Extensions and limits"]),
+        subsection("temporal-strata", "Temporal strata", "Temporal strata (optional extension)", ["Extensions and limits"]),
+        subsection("extensions", "Extensions and limits", "Extensions and limits", [])
       ],
       relatedSections: [.apgiMapping, .parameterIdentifiability, .neuromodulatoryControl]
     )
   }
 
-  private func extractParagraphs(
-    startingAt marker: String, untilAnyOf endMarkers: [String], from text: String
-  ) -> String {
+  private func subsection(_ id: String, _ title: String, _ marker: String, _ endMarkers: [String])
+    -> EnhancedSection.Subsection {
+    EnhancedSection.Subsection(
+      id: id,
+      title: title,
+      content: self.extractParagraphs(startingAt: marker, untilAnyOf: endMarkers, from: self.modelBody),
+      category: .mathematical,
+      hasDataTable: false
+    )
+  }
+
+  private func extractParagraphs(startingAt marker: String, untilAnyOf endMarkers: [String], from text: String) -> String {
     let lines = text.components(separatedBy: "\n")
-    guard
-      let startIndex = lines.firstIndex(where: {
-        $0.trimmingCharacters(in: .whitespaces).hasPrefix(marker)
-      })
-    else {
+    guard let startIndex = lines.firstIndex(where: { $0.trimmingCharacters(in: .whitespaces).hasPrefix(marker) }) else {
       return text
     }
-
     var collected: [String] = []
     var i = startIndex
     while i < lines.count {
       let trimmed = lines[i].trimmingCharacters(in: .whitespaces)
-      if i != startIndex, !endMarkers.isEmpty, endMarkers.contains(where: { trimmed.hasPrefix($0) }) {
-        break
-      }
+      if i != startIndex, endMarkers.contains(where: { trimmed.hasPrefix($0) }) { break }
       collected.append(lines[i])
       i += 1
     }
-
     return collected.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
   }
 }

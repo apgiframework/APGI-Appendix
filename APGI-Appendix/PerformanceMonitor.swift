@@ -3,11 +3,6 @@ import Foundation
 
 // MARK: - Performance Monitor Actor
 
-@globalActor
-actor PerformanceMonitorActor {
-  static let shared = PerformanceMonitor()
-}
-
 actor PerformanceMonitor {
   static let shared = PerformanceMonitor()
 
@@ -18,15 +13,15 @@ actor PerformanceMonitor {
 
   // Thread-safe computed properties using async/await pattern
   func getAverageInferenceTime() async -> TimeInterval {
-    return await PerformanceMonitorActor.shared.calculateAverageInferenceTime()
+    return self.calculateAverageInferenceTime()
   }
 
   func getCurrentFPS() async -> Double {
-    return await PerformanceMonitorActor.shared.calculateCurrentFPS()
+    return self.calculateCurrentFPS()
   }
 
   func getAverageMemoryUsage() async -> Double {
-    return await PerformanceMonitorActor.shared.calculateAverageMemoryUsage()
+    return self.calculateAverageMemoryUsage()
   }
 
   // Private calculation methods

@@ -20,18 +20,17 @@ class VersionInfoManager: ObservableObject {
   private func loadVersionInfo() {
     let bundle = Bundle.main
     guard let infoDict = bundle.infoDictionary else {
-      self.version = "1.0.0"
-      self.build = "2024.1"
-      self.bundleVersion = "1"
+      self.version = "1.2.0"
+      self.build = "2"
+      self.bundleVersion = "2"
       self.copyright = "© 2026 APGI"
       return
     }
 
-    self.version = infoDict["CFBundleShortVersionString"] as? String ?? "1.0.0"
+    self.version = infoDict["CFBundleShortVersionString"] as? String ?? "1.2.0"
 
     self.build = infoDict["CFBundleVersion"] as? String ?? "1"
 
-    self.bundleVersion = self.build
     self.bundleVersion = self.build
 
     self.copyright = infoDict["NSHumanReadableCopyright"] as? String ?? "© 2026 APGI Research Team"
@@ -78,7 +77,7 @@ struct VersionInfoView: View {
 
 extension Bundle {
   var appVersion: String {
-    return infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
+    return infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.2.0"
   }
 
   var appBuild: String {
@@ -94,6 +93,6 @@ extension Bundle {
   }
 
   var copyrightInfo: String {
-    return infoDictionary?["NSHumanReadableCopyright"] as? String ?? "© 2024 APGI Research Team"
+    return infoDictionary?["NSHumanReadableCopyright"] as? String ?? "© 2026 APGI Framework"
   }
 }

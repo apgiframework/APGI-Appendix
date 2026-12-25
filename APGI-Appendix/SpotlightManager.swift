@@ -33,6 +33,20 @@ class SpotlightManager {
     }
   }
 
+  func removeAllContent() {
+    CSSearchableIndex.default().deleteSearchableItems(withDomainIdentifiers: [
+      "com.apgi-framework.appendix.content"
+    ]) { error in
+      Task { @MainActor in
+        if let error = error {
+          logError(
+            error, context: "SpotlightManager.removeAllContent", function: #function,
+            file: #file, line: #line)
+        }
+      }
+    }
+  }
+
   func updateIndex(for tab: Tab) {
     let item = self.createSearchableItem(for: tab)
     CSSearchableIndex.default().indexSearchableItems([item]) { error in

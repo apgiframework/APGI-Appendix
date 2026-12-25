@@ -31,7 +31,7 @@ The app is designed for students, educators, and researchers who need quick, cur
 ### 2.1 System Requirements
 
 - **Platform:** macOS
-- **Minimum OS version:** macOS 27.0 (the app target's `MACOSX_DEPLOYMENT_TARGET`)
+- **Minimum OS versions:** macOS 27.0 and iOS 27.0 (the app target deployment settings)
 - **Network:** Bundled reference content is available offline; network-dependent features require a connection.
 - **Storage:** ~50MB for app installation; additional space for cached remote content
 
@@ -501,6 +501,7 @@ Access the Settings panel to customize your experience:
 - **Platform**: macOS native application
 - **Framework**: SwiftUI with MVVM architecture
 - **Minimum macOS Version**: macOS 27.0
+- **Minimum iOS Version**: iOS 27.0
 - **Navigation**: NavigationSplitView with three-panel layout
 - **State Management**: ObservableObject pattern with Combine publishers
 - **Networking**: NWPathMonitor for connectivity monitoring, URLSession for remote content
@@ -637,7 +638,14 @@ export SCREENSHOT_AUTH_TOKEN=YOUR_TOKEN_HERE
 
 ---
 
-## Current release status — October 27, 2026
+## Current release status — December 9, 2026
+
+The framework reference is APGI v1.2 (SSOT, released December 9, 2026;
+[Zenodo record](https://doi.org/10.5281/zenodo.25024109)). The app package is
+version 1.2.0. Its simulator and bundled reference pack remain illustrative;
+the simulator is not a conformance implementation of the SSOT equations.
+The SSOT is by Dimitry Pesochin and is licensed CC BY 4.0. This app's software
+is licensed MIT.
 
 Appendix requests public metadata from **https://api.apgiframework.com/v1/meta**
 at launch and through Settings → General → APGI API → Check connection.
@@ -645,9 +653,10 @@ It sends no bookmarks, simulation outputs, or usage analytics to APGI.
 The live metadata endpoint returned HTTP 500 during verification; the app shows
 that failure and keeps bundled reference content available.
 
-The bundled reference pack is versioned `2026.10.27` and labelled illustrative.
-Simulator outputs are synthetic. Qualified framework parity and published gate
-results are pending; local sign regression tests do not establish scientific parity.
+The bundled reference pack is versioned `2026.12.25` and labelled illustrative.
+Simulator outputs are synthetic. They do not establish conformance with the v1.2
+minimal core or scientific validation. Local sign regression tests do not
+establish scientific parity.
 Treatment recommendations have been removed from the psychiatric section.
 Glossary and bibliography content is local and does not refresh from a server.
 Update manifests fail verification until a reviewed production signing key is configured;

@@ -97,7 +97,7 @@ class ErrorLogger: ObservableObject {
     // Also log to system logger (always redact for OS log)
     let safeMessage = self.redactSensitiveInfo(from: error.localizedDescription)
     let safeContext = self.redactSensitiveInfo(from: context)
-    os_log("%{public}@", log: self.osLog, type: .error, "\(safeContext): \(safeMessage)")
+    os_log("%{private}@", log: self.osLog, type: .error, "\(safeContext): \(safeMessage)")
   }
 
   func success(
@@ -179,7 +179,7 @@ class ErrorLogger: ObservableObject {
       osLogType = .fault
     }
 
-    os_log("%{public}@", log: self.osLog, type: osLogType, "\(context): \(message)")
+    os_log("%{private}@", log: self.osLog, type: osLogType, "\(safeContext): \(safeMessage)")
   }
 
   func clearLogs() {
@@ -192,7 +192,6 @@ class ErrorLogger: ObservableObject {
     let archiveURL = self.logFileURL.appendingPathExtension("old")
     try? FileManager.default.removeItem(at: archiveURL)
 
-    self.log("Error logs cleared", level: .info, context: "ErrorLogger")
   }
 
   /// Redact sensitive information from log messages
@@ -211,8 +210,21 @@ class ErrorLogger: ObservableObject {
     // Filter recent errors in memory
     self.recentErrors.removeAll { $0.timestamp < cutoffDate }
 
-    // The log file will be naturally rotated when it exceeds size limit
-    // Archive files older than retention period could be deleted here if needed
+    if let contents = try? String(contentsOf: self.logFileURL, encoding: .utf8) {
+      let retainedLines = contents.split(separator: "\n", omittingEmptySubsequences: false)
+        .filter { line in
+          guard let entry = LogEntry(from: String(line)) else { return true }
+          return entry.timestamp >= cutoffDate
+        }
+      try? retainedLines.joined(separator: "\n").write(
+        to: self.logFileURL, atomically: true, encoding: .utf8)
+    }
+
+    let archiveURL = self.logFileURL.appendingPathExtension("old")
+    if let attributes = try? FileManager.default.attributesOfItem(atPath: archiveURL.path),
+      let modified = attributes[.modificationDate] as? Date, modified < cutoffDate {
+      try? FileManager.default.removeItem(at: archiveURL)
+    }
     self.log("Applied log retention policy (\(logRetentionDays) days)", level: .debug, context: "ErrorLogger")
   }
 
@@ -231,7 +243,7 @@ class ErrorLogger: ObservableObject {
       try FileManager.default.setAttributes(attributes, ofItemAtPath: self.logFileURL.path)
     } catch {
       os_log(
-        "Failed to set file protection: %{public}@",
+        "Failed to set file protection: %{private}@",
         log: OSLog(subsystem: "com.apgi.appendix", category: "ErrorLogger"), type: .error,
         error.localizedDescription)
     }
@@ -249,14 +261,14 @@ class ErrorLogger: ObservableObject {
     // Write to file
     let logLine = entry.formattedString + "\n"
 
-    if FileManager.default.fileExists(atPath: self.logFileURL.path) {
-      // Check file size and rotate if necessary
-      if let attributes = try? FileManager.default.attributesOfItem(atPath: logFileURL.path),
-        let fileSize = attributes[.size] as? Int,
-        fileSize > maxLogFileSize {
-        self.rotateLogFile()
-      }
+    // Check file size and rotate if necessary
+    if let attributes = try? FileManager.default.attributesOfItem(atPath: logFileURL.path),
+      let fileSize = attributes[.size] as? Int,
+      fileSize > maxLogFileSize {
+      self.rotateLogFile()
+    }
 
+    if FileManager.default.fileExists(atPath: self.logFileURL.path) {
       // Append to existing file
       if let fileHandle = try? FileHandle(forWritingTo: logFileURL) {
         fileHandle.seekToEndOfFile()
@@ -265,7 +277,7 @@ class ErrorLogger: ObservableObject {
       } else {
         // Fallback to system log if file writing fails
         os_log(
-          "Failed to open log file for writing at path: %{public}@",
+          "Failed to open log file for writing at path: %{private}@",
           log: OSLog(subsystem: "com.apgi.appendix", category: "ErrorLogger"), type: .error,
           logFileURL.path)
       }
@@ -560,7 +572,7 @@ struct LogEntryView: View {
     }
     .padding(.vertical, 4)
     .padding(.horizontal, 8)
-    .background(Color(NSColor.controlBackgroundColor))
+    .background(Color.darkNavy)
     .cornerRadius(4)
   }
 

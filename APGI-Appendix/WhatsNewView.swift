@@ -6,14 +6,14 @@ struct WhatsNewView: View {
   private let updates = [
     Update(
       version: "1.2.0",
-      date: "January 2026",
-      title: "Major Network Integration",
+      date: "December 9, 2026",
+      title: "APGI framework v1.2 reference",
       features: [
-        "Real-time network status monitoring",
-        "Remote glossary and bibliography fetching",
-        "Automatic content updates",
-        "Enhanced search capabilities",
-        "Network settings panel"
+        "Updated the mathematical model to the v1.2 minimal core",
+        "Clarified centered excess-error drive and relative precision",
+        "Documented dynamic allostatic threshold and dt-invariant ignition hazard",
+        "Separated core commitments from extensions and biological hypotheses",
+        "Added v1.2 scope and evidence-status limits"
       ]
     ),
     Update(
@@ -160,7 +160,7 @@ struct WhatsNewView: View {
 
       If you continue to experience issues, please:
       - Restart the application
-      - Check for updates in Settings
+      - Install the latest version from your normal app distribution source
       - Contact your system administrator
 
       Note: External links are currently unavailable. All features are available locally within the application.
@@ -214,7 +214,7 @@ struct UpdateCard: View {
       }
     }
     .padding()
-    .background(Color(NSColor.controlBackgroundColor))
+    .background(Color.darkNavy)
     .cornerRadius(12)
     .shadow(color: .black.opacity(0.08), radius: 2, x: 0, y: 1)
   }

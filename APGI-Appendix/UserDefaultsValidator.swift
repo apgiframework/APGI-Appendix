@@ -69,7 +69,11 @@ class UserDefaultsValidator: ObservableObject {
       return CGRect(x: 100, y: 100, width: 1000, height: 800)  // Default
     }
 
-    let rect = frame.cgRectValue
+    #if os(macOS)
+      let rect = frame.rectValue
+    #else
+      let rect = frame.cgRectValue
+    #endif
 
     // Validate window frame
     if rect.width < 400 || rect.width > 4000 || rect.height < 300 || rect.height > 3000
@@ -92,7 +96,11 @@ class UserDefaultsValidator: ObservableObject {
     }
 
     let key = "windowFrame_\(windowId)"
-    let frameValue = NSValue(cgRect: frame)
+    #if os(macOS)
+      let frameValue = NSValue(rect: frame)
+    #else
+      let frameValue = NSValue(cgRect: frame)
+    #endif
 
     do {
       let frameData = try NSKeyedArchiver.archivedData(
@@ -309,7 +317,7 @@ struct UserDefaultsValidationView: View {
             .padding()
           }
           .frame(maxHeight: 200)
-          .background(Color(NSColor.controlBackgroundColor))
+          .background(Color.darkNavy)
           .cornerRadius(8)
         }
       } else {

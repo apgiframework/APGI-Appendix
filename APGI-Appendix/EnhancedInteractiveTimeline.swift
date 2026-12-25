@@ -472,7 +472,7 @@ struct PlaybackControls: View {
           Button(action: { self.playbackSpeed = speed }, label: {
             Text("\(speed, specifier: "%.1f")x")
               .font(APGITypography.label)
-              .foregroundStyle(self.playbackSpeed == speed ? .white : .primary)
+              .foregroundStyle(self.playbackSpeed == speed ? Color.onAccent : .primary)
               .padding(.horizontal, APGISpacing.sm)
               .padding(.vertical, APGISpacing.xs)
               .background(
@@ -511,7 +511,7 @@ struct EventBlock: View {
     VStack(alignment: .leading, spacing: 4) {
       Text(self.event.title)
         .font(APGITypography.micro)
-        .foregroundStyle(self.isSelected ? .white : .primary)
+        .foregroundStyle(.primary)
         .lineLimit(1)
 
       RoundedRectangle(cornerRadius: APGISpacing.sm)
@@ -586,7 +586,7 @@ struct EnhancedEventBlock: View {
     VStack(alignment: .leading, spacing: 4) {
       Text(self.event.title)
         .font(APGITypography.micro)
-        .foregroundStyle(self.isSelected ? .white : .primary)
+        .foregroundStyle(.primary)
         .lineLimit(1)
 
       RoundedRectangle(cornerRadius: APGISpacing.sm)

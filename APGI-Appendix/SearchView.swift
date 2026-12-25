@@ -208,7 +208,9 @@ struct SearchView: View {
         .animation(.easeInOut(duration: 0.3), value: self.searchResults.count)
       }
     }
+    #if os(macOS)
     .frame(width: 720, height: 560)
+    #endif
     .onDisappear {
       self.debounceTimer?.invalidate()
       self.searchTask?.cancel()
@@ -455,9 +457,7 @@ struct SearchView: View {
   }
 
   private func makeContextSnippet(from text: String, query: String) -> String {
-    let lowerText = text.lowercased()
-    let lowerQuery = query.lowercased()
-    guard let range = lowerText.range(of: lowerQuery) else {
+    guard let range = text.range(of: query, options: .caseInsensitive) else {
       return String(text.prefix(160))
     }
 
@@ -537,7 +537,7 @@ private struct FilterChip: View {
         .font(.footnote.weight(.medium))
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .foregroundStyle(self.isSelected ? .white : .primary)
+        .foregroundStyle(self.isSelected ? Color.onAccent : .primary)
         .background {
           Capsule()
             .fill(

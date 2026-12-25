@@ -38,6 +38,13 @@ final class SimpleTableParser {
     for line in lines {
       let trimmed = line.trimmingCharacters(in: .whitespaces)
 
+      if trimmed.isEmpty {
+        if !inTable {
+          currentTextLines.append(line)
+        }
+        continue
+      }
+
       // Detect table row (contains | and has content on both sides)
       if self.isTableRow(trimmed) {
         if !inTable {
@@ -231,42 +238,43 @@ struct APGITableView: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      // Table title
-      if let title = table.title {
-        Text(title)
-          .font(.system(size: 14, weight: .semibold))
-          .foregroundStyle(.secondary)
-          .padding(.horizontal, 12)
-          .padding(.vertical, 8)
-      }
+    GeometryReader { geometry in
+      let widths = self.columnWidths(for: geometry.size.width)
+      let contentWidth = max(geometry.size.width, widths.reduce(0, +))
 
-      ScrollView(.horizontal, showsIndicators: true) {
-        ScrollView(.vertical, showsIndicators: true) {
-          LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
-            Section {
-              ForEach(Array(self.sortedRows.enumerated()), id: \.offset) { index, row in
-                self.dataRow(row, index: index)
+      VStack(alignment: .leading, spacing: 0) {
+        if let title = table.title {
+          Text(title)
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+        }
 
-                if index < self.sortedRows.count - 1 {
-                  Divider()
-                    .background(self.borderColor.opacity(0.5))
+        ScrollView(.horizontal, showsIndicators: true) {
+          VStack(alignment: .leading, spacing: 0) {
+            self.headerRow(widths: widths)
+              .background(self.headerBackground)
+            Divider().background(self.borderColor)
+
+            ScrollView(.vertical, showsIndicators: true) {
+              LazyVStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(self.sortedRows.enumerated()), id: \.offset) { index, row in
+                  self.dataRow(row, index: index, widths: widths)
+                  if index < self.sortedRows.count - 1 {
+                    Divider().background(self.borderColor.opacity(0.5))
+                  }
                 }
               }
-            } header: {
-              VStack(spacing: 0) {
-                self.headerRow
-                Divider()
-                  .background(self.borderColor)
-              }
-              .background(self.headerBackground)
             }
+            .frame(height: self.tableContentHeight)
           }
-          .padding(.bottom, 2)
+          .frame(width: contentWidth, alignment: .leading)
         }
       }
-      .frame(maxHeight: min(CGFloat(self.table.rowCount + 1) * 44 + 20, 520))
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
+    .frame(height: self.tableContentHeight + (table.title == nil ? 34 : 62))
     .background(self.backgroundColor)
     .clipShape(RoundedRectangle(cornerRadius: 10))
     .overlay(
@@ -276,7 +284,7 @@ struct APGITableView: View {
     .shadow(color: .black.opacity(0.05), radius: 2, y: 1)
   }
 
-  private var headerRow: some View {
+  private func headerRow(widths: [CGFloat]) -> some View {
     HStack(spacing: 0) {
       ForEach(Array(self.table.headers.enumerated()), id: \.offset) { index, header in
         Button {
@@ -291,7 +299,7 @@ struct APGITableView: View {
             Text(header)
               .font(.system(size: 12, weight: .semibold))
               .foregroundStyle(.primary)
-              .lineLimit(2)
+              .fixedSize(horizontal: false, vertical: true)
               .multilineTextAlignment(.leading)
 
             Spacer()
@@ -306,9 +314,9 @@ struct APGITableView: View {
               .accessibilityLabel(self.sortAscending ? "Sorted ascending" : "Sorted descending")
             }
           }
-          .padding(.horizontal, 12)
+          .padding(.horizontal, 10)
           .padding(.vertical, 10)
-          .frame(minWidth: self.columnWidth(for: index), alignment: .leading)
+          .frame(width: widths[index], alignment: .leading)
         }
         .buttonStyle(.plain)
 
@@ -321,12 +329,13 @@ struct APGITableView: View {
     }
   }
 
-  private func dataRow(_ row: [String], index: Int) -> some View {
+  private func dataRow(_ row: [String], index: Int, widths: [CGFloat]) -> some View {
     HStack(spacing: 0) {
-      ForEach(Array(row.enumerated()), id: \.offset) { colIndex, cell in
-        self.cellView(cell, columnIndex: colIndex)
+      ForEach(Array(self.table.headers.enumerated()), id: \.offset) { colIndex, _ in
+        let cell = row.indices.contains(colIndex) ? row[colIndex] : ""
+        self.cellView(cell, columnIndex: colIndex, width: widths[colIndex])
 
-        if colIndex < row.count - 1 {
+        if colIndex < self.table.headers.count - 1 {
           Divider()
             .background(self.borderColor.opacity(0.3))
         }
@@ -342,7 +351,7 @@ struct APGITableView: View {
     }
   }
 
-  private func cellView(_ content: String, columnIndex: Int) -> some View {
+  private func cellView(_ content: String, columnIndex: Int, width: CGFloat) -> some View {
     // Parse special formatting
     let displayContent = self.parseSpecialContent(content)
 
@@ -361,16 +370,15 @@ struct APGITableView: View {
         )
         .foregroundStyle(displayContent.textColor ?? .primary)
         .lineLimit(nil)
+        .fixedSize(horizontal: false, vertical: true)
         .multilineTextAlignment(isNumber ? .trailing : .leading)
         .textSelection(.enabled)
 
       Spacer(minLength: 0)
     }
-    .padding(.horizontal, 12)
-    .padding(.vertical, 8)
-    .frame(
-      minWidth: self.columnWidth(for: columnIndex), alignment: self.cellAlignment(for: columnIndex)
-    )
+    .padding(.horizontal, 10)
+    .padding(.vertical, 9)
+    .frame(width: width, alignment: self.cellAlignment(for: columnIndex))
     .contextMenu {
       Button("Copy") {
         NSPasteboard.general.clearContents()
@@ -379,25 +387,30 @@ struct APGITableView: View {
     }
   }
 
-  private func columnWidth(for index: Int) -> CGFloat {
-    // Calculate based on content
-    let header = index < self.table.headers.count ? self.table.headers[index] : ""
-    let maxContentLength = self.table.rows.reduce(header.count) {
-      max($0, index < $1.count ? $1[index].count : 0)
-    }
+  private var tableContentHeight: CGFloat {
+    min(max(CGFloat(self.table.rowCount) * 74 + 46, 150), 500)
+  }
 
-    // Min 80, max 300, scale with content
-    let base = min(max(CGFloat(maxContentLength) * 7.5 + 28, 110), 380)
-    return self.columnKind(index) == .number ? max(90, base * 0.9) : base
+  private func columnWidths(for availableWidth: CGFloat) -> [CGFloat] {
+    guard !self.table.headers.isEmpty else { return [] }
+    var widths = self.table.headers.indices.map { index in
+      let longest = self.table.rows.reduce(self.table.headers[index].count) { current, row in
+        max(current, index < row.count ? row[index].count : 0)
+      }
+      return min(max(CGFloat(longest) * 5.8 + 36, 150), 420)
+    }
+    let usedWidth = widths.reduce(0, +)
+    if usedWidth < availableWidth {
+      let extra = (availableWidth - usedWidth) / CGFloat(widths.count)
+      widths = widths.map { $0 + extra }
+    }
+    return widths
   }
 
   // MARK: - Styling
 
   private var backgroundColor: Color {
-    if self.highContrastMode {
-      return self.colorScheme == .dark ? Color.black : Color.white
-    }
-    return Color(NSColor.controlBackgroundColor)
+    self.highContrastMode ? .spaceBlack : .darkNavy
   }
 
   private var headerBackground: Color {
@@ -409,7 +422,7 @@ struct APGITableView: View {
 
   private var borderColor: Color {
     if self.highContrastMode {
-      return self.colorScheme == .dark ? Color.white.opacity(0.3) : Color.black.opacity(0.3)
+      return Color.primary.opacity(0.65)
     }
     return Color.primary.opacity(0.1)
   }
@@ -521,7 +534,7 @@ struct EnhancedContentCard: View {
     VStack(alignment: .leading, spacing: 0) {
       // Header
       self.cardHeader
-      Text("Illustrative reference • pack 2026.10.27 • not clinically validated")
+      Text("Illustrative reference • pack 2026.12.25 • not clinically validated")
         .font(.caption)
         .foregroundStyle(.secondary)
         .padding(.horizontal)
@@ -542,7 +555,7 @@ struct EnhancedContentCard: View {
               .padding(APGISpacing.lg)
           }
         }
-        .frame(maxHeight: 600)
+        .frame(maxHeight: self.preferredContentHeight)
         .transition(.opacity.combined(with: .move(edge: .top)))
         .accessibilityLabel("Content of \(self.title)")
       }
@@ -570,6 +583,21 @@ struct EnhancedContentCard: View {
     .sheet(isPresented: self.$isFocusMode) {
       FocusModeView(isEnabled: self.$isFocusMode, content: self.content, title: self.title)
     }
+  }
+
+  private var preferredContentHeight: CGFloat {
+    let segments = SimpleTableParser.shared.parse(self.content).textSegments
+    let tableRows = segments.reduce(into: 0) { count, segment in
+      if case .table(let table) = segment { count += table.rowCount }
+    }
+    let proseLines = segments.reduce(into: 0) { count, segment in
+      if case .text(let text) = segment {
+        count += text.split(whereSeparator: \.isNewline).count
+      }
+    }
+    let proseHeight = CGFloat(proseLines) * CGFloat(self.fontSize * 1.55)
+    let tableHeight = tableRows == 0 ? 0 : min(CGFloat(tableRows) * 74 + 46, 500)
+    return min(max(proseHeight + tableHeight + APGISpacing.xl * 2, 180), 600)
   }
 
   private var cardHeader: some View {
@@ -656,10 +684,7 @@ struct EnhancedContentCard: View {
   // MARK: - Styling
 
   private var cardBackground: Color {
-    if self.highContrastMode {
-      return self.colorScheme == .dark ? Color.black : Color.white
-    }
-    return Color(NSColor.controlBackgroundColor)
+    self.highContrastMode ? .spaceBlack : .darkNavy
   }
 
   private var headerBackground: Color {
@@ -833,7 +858,7 @@ struct InteractiveDiagram: View {
   var body: some View {
     ZStack {
       RoundedRectangle(cornerRadius: 14)
-        .fill(Color(NSColor.controlBackgroundColor))
+        .fill(Color.darkNavy)
 
       APGIConceptDiagram(source: self.diagram, contentMode: .fit)
         .scaleEffect(self.scale)

@@ -13,13 +13,11 @@ jobs:
       - run: python3 scripts/check_validation_artifacts.py
       - run: python3 scripts/generate_traceability.py --check
   macos-tests:
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
-      - name: Select newest installed Xcode
+      - name: Verify selected Xcode
         run: |
-          XCODE_PATH=$(find /Applications -maxdepth 1 -name 'Xcode*.app' | sort -V | tail -1)
-          sudo xcode-select -s "$XCODE_PATH/Contents/Developer"
           xcodebuild -version
       - name: Build and test
         run: >-

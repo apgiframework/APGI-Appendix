@@ -8,27 +8,13 @@ struct ApgiToPsyStateView: View {
 
     APGI parameters
 
-    Prediction Error (ε) → Magnitude of dominant prediction mismatch, " +
-                    "expressed in normalized standard deviation units (σ) " +
-                    "relative to the individual baseline
+    Prediction Error (ε) is the magnitude of the dominant prediction mismatch, expressed in normalized standard deviation units (σ) relative to the individual baseline.
 
-    Precision (π) → Channel-specific precision weighting; " +
-                    "the relative gain applied to prediction errors in particular domains " +
-                    "(e.g., threat, social, interoceptive), reflecting inverse variance (confidence)
+    Precision (π) is the channel-specific gain applied to prediction errors in threat, social, interoceptive, or other domains. It reflects inverse variance (confidence).
 
-    Threshold (θₜ) → Dynamic ignition barrier; " +
-                    "expressed as percentage deviation from an individual's baseline ignition threshold " +
-                    "(baseline = 0%). Negative values: lowered threshold (easier ignition). " +
-                    "Positive values: elevated threshold (harder ignition)
+    Threshold (θₜ) is the dynamic ignition barrier relative to an individual's baseline (0%). Negative values lower the barrier; positive values raise it.
 
-    Threshold (θₜ) → Dynamic ignition barrier; " +
-                    "expressed as percentage deviation from an individual's baseline ignition threshold " +
-                    "(baseline = 0%). Negative values: lowered threshold (easier ignition). " +
-                    "Positive values: elevated threshold (harder ignition)
-
-    Somatic Bias (β) → Ratio of interoceptive (inward, bodily/self-referential) " +
-                    "to exteroceptive (outward, environmental/social) attentional orientation. " +
-                    "β > 1: inward bias, β < 1: outward bias
+    Somatic Bias (β) is the ratio of interoceptive (inward, bodily/self-referential) to exteroceptive (outward, environmental/social) attentional orientation. β > 1 indicates inward bias; β < 1 indicates outward bias.
 
 
     State
@@ -404,10 +390,41 @@ struct ApgiToPsyStateView: View {
 
     """
 
+  private var tableFormattedBody: String {
+    let header = """
+      State
+      Prediction Error (ε)
+      Precision (π)
+      Threshold (θₜ)
+      Somatic Bias (β)
+      Key Signature
+      """
+    guard let headerRange = self.mappingBody.range(of: header) else { return self.mappingBody }
+
+    let introduction = self.mappingBody[..<headerRange.lowerBound]
+      .trimmingCharacters(in: .whitespacesAndNewlines)
+    let stateText = self.mappingBody[headerRange.upperBound...]
+    let rows = stateText.components(separatedBy: "\n\n").compactMap { paragraph -> String? in
+      let cells = paragraph
+        .split(whereSeparator: \.isNewline)
+        .map { $0.trimmingCharacters(in: .whitespaces) }
+      guard cells.count == 6 else { return nil }
+      return "| " + cells.map { $0.replacingOccurrences(of: "|", with: "¦") }
+        .joined(separator: " | ") + " |"
+    }
+
+    guard !rows.isEmpty else { return self.mappingBody }
+    let table = [
+      "| State | Prediction Error (ε) | Precision (π) | Threshold (θₜ) | Somatic Bias (β) | Key Signature |",
+      "|---|---|---|---|---|---|"
+    ] + rows
+    return introduction + "\n\n" + table.joined(separator: "\n")
+  }
+
   var body: some View {
     EnhancedContentCard(
       title: "APGI Parameters → Psychological States",
-      content: self.mappingBody,
+      content: self.tableFormattedBody,
       category: SectionCategory.cognitive,
       hasDataTable: true
     )

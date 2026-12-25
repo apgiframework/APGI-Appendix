@@ -171,11 +171,11 @@ struct InteractiveTimelineView: View {
             VStack(alignment: .leading, spacing: 4) {
               Text(event.title)
                 .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.onAccent)
 
               Text("\(event.timeRange.lowerBound)–\(event.timeRange.upperBound)ms")
                 .font(.system(size: 9))
-                .foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(Color.onAccent.opacity(0.85))
             }
             .padding(8)
             .frame(width: max(44, width), height: 100, alignment: .topLeading)
@@ -183,7 +183,7 @@ struct InteractiveTimelineView: View {
             .clipShape(RoundedRectangle(cornerRadius: 6))
             .overlay {
               RoundedRectangle(cornerRadius: 6)
-                .strokeBorder(isSelected ? Color.white : Color.clear, lineWidth: 2)
+                .strokeBorder(isSelected ? Color.onAccent : Color.clear, lineWidth: 2)
             }
             .offset(x: startX, y: 10)
             .contentShape(Rectangle())

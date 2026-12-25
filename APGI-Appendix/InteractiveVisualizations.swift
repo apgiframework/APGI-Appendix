@@ -350,7 +350,7 @@ private struct BrainRegionsSceneView: NSViewRepresentable {
         cameraNode.camera = SCNCamera()
         cameraNode.camera?.zNear = max(0.01, Double(radius) * 0.01)
         cameraNode.camera?.zFar = max(1000, Double(radius) * 20)
-        let cameraDistance = max(2.5 as Float, Float(radius) * 2.2)
+        let cameraDistance = max(2.5 as CGFloat, radius * 2.2)
         cameraNode.position = SCNVector3(center.x, center.y, center.z + cameraDistance)
         cameraNode.look(at: center)
         scene.rootNode.addChildNode(cameraNode)
@@ -364,7 +364,11 @@ private struct BrainRegionsSceneView: NSViewRepresentable {
         key.light = SCNLight()
         key.light?.type = .omni
         key.light?.intensity = 900
-        let keyPos = SCNVector3(center.x + Float(radius), center.y + Float(radius), center.z + Float(radius))
+        let lightOffset = radius
+        let keyX = center.x + lightOffset
+        let keyY = center.y + lightOffset
+        let keyZ = center.z + lightOffset
+        let keyPos = SCNVector3(keyX, keyY, keyZ)
         key.position = keyPos
         scene.rootNode.addChildNode(key)
 
@@ -372,7 +376,9 @@ private struct BrainRegionsSceneView: NSViewRepresentable {
         fill.light = SCNLight()
         fill.light?.type = .omni
         fill.light?.intensity = 450
-        let fillPos = SCNVector3(center.x - Float(radius), center.y, center.z + Float(radius))
+        let fillX = center.x - lightOffset
+        let fillZ = center.z + lightOffset
+        let fillPos = SCNVector3(fillX, center.y, fillZ)
         fill.position = fillPos
         scene.rootNode.addChildNode(fill)
 
@@ -490,7 +496,8 @@ private struct BrainRegionsSceneView: UIViewRepresentable {
         key.light = SCNLight()
         key.light?.type = .omni
         key.light?.intensity = 900
-        let keyPos = SCNVector3(center.x + Float(radius), center.y + Float(radius), center.z + Float(radius))
+        let keyPos = SCNVector3(
+          center.x + Float(radius), center.y + Float(radius), center.z + Float(radius))
         key.position = keyPos
         scene.rootNode.addChildNode(key)
 
@@ -609,7 +616,11 @@ extension SCNNode {
     let diameter = sqrt(distSq)
     let radius = max(0.1 as CGFloat, diameter / 2)
 
-    let center = SCNVector3(x: Float(cx), y: Float(cy), z: Float(cz))
+    #if os(macOS)
+      let center = SCNVector3(x: cx, y: cy, z: cz)
+    #else
+      let center = SCNVector3(x: Float(cx), y: Float(cy), z: Float(cz))
+    #endif
     return (center, radius)
   }
 }

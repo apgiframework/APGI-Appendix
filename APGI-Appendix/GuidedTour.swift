@@ -10,7 +10,7 @@ struct GuidedTour: View {
     ZStack {
       // Background
       LinearGradient(
-        colors: [.blue.opacity(0.8), .purple.opacity(0.8)],
+        colors: [.guidedTourBlue, .guidedTourPurple],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
       )
@@ -84,10 +84,18 @@ struct GuidedTour: View {
       Circle()
         .fill(step.highlightColor.gradient)
         .frame(width: 100, height: 100)
-      Image(systemName: step.imageName)
-        .font(.system(size: 44, weight: .medium))
-        .foregroundColor(.white)
-        .symbolEffect(.bounce, value: self.manager.currentStep)
+      if self.manager.currentStep == 0 {
+        Image("APGILogo")
+          .resizable()
+          .scaledToFit()
+          .frame(width: 74, height: 74)
+          .accessibilityLabel("APGI logo")
+      } else {
+        Image(systemName: step.imageName)
+          .font(.system(size: 44, weight: .medium))
+          .foregroundStyle(Color.onAccent)
+          .symbolEffect(.bounce, value: self.manager.currentStep)
+      }
     }
   }
 
@@ -101,7 +109,7 @@ struct GuidedTour: View {
         .foregroundColor(.white)
       Text(step.subtitle)
         .font(.system(size: 16, weight: .medium))
-        .foregroundColor(step.highlightColor)
+        .foregroundColor(.white)
       Text(step.description)
         .font(.system(size: 14))
         .foregroundColor(.white.opacity(0.9))
@@ -150,7 +158,7 @@ struct GuidedTour: View {
           self.manager.completeOnboarding()
         }
         .buttonStyle(.plain)
-        .foregroundColor(.white.opacity(0.6))
+        .foregroundColor(.white.opacity(0.85))
       }
 
       Spacer()
@@ -178,7 +186,7 @@ struct GuidedTour: View {
         }
       }
       .buttonStyle(.borderedProminent)
-      .foregroundColor(.white)
+      .foregroundStyle(Color.onAccent)
     }
     .padding(.horizontal, 16)
     .padding(.top, 8)

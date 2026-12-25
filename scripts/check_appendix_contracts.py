@@ -5,6 +5,9 @@ import json
 import plistlib
 from pathlib import Path
 
+if not __debug__:
+    raise SystemExit("Contract checks require Python assertions. Disable optimization.")
+
 root = Path(__file__).resolve().parents[1]
 app = root / 'APGI-Appendix'
 for path in app.glob('*.swift'):
@@ -40,6 +43,11 @@ print('Appendix identifier, entitlement, privacy, and evidence checks passed.')
 
 pack = json.loads((app / "reference-pack.json").read_text())
 assert pack["evidence_status"] == "illustrative"
-for filename, digest in pack["sources"].items():
-    assert hashlib.sha256((app / filename).read_bytes()).hexdigest() == digest, filename
+mismatches = [
+    filename for filename, digest in pack["sources"].items()
+    if not (app / filename).is_file()
+    or hashlib.sha256((app / filename).read_bytes()).hexdigest() != digest
+]
+if mismatches:
+    raise SystemExit("Missing or changed reference sources: " + ", ".join(mismatches))
 print("Versioned reference pack hashes passed.")

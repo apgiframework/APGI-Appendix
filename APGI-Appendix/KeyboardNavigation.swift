@@ -158,7 +158,7 @@ struct KeyboardShortcutsView: View {
       }
     }
     .frame(width: 600, height: 500)
-    .background(Color(NSColor.windowBackgroundColor))
+    .background(Color.spaceBlack)
   }
 
   private func shortcutSection(_ title: String, items: [(key: String, description: String)]) -> some View {
@@ -309,7 +309,7 @@ struct GlossarySlidePanel: View {
       }
     }
     .frame(width: 350)
-    .background(Color(NSColor.windowBackgroundColor))
+    .background(Color.spaceBlack)
     .clipShape(RoundedRectangle(cornerRadius: 12))
     .shadow(radius: 10)
     .padding()

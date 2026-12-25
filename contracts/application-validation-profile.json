@@ -14,15 +14,15 @@
     "specification_owner": "pending"
   },
   "versions": {
-    "app": "1.0",
-    "build": "1",
-    "reference_pack": "2026.10.27",
+    "app": "1.2.0",
+    "build": "2",
+    "reference_pack": "2026.12.25",
     "gate_table": "2026.10.27-pending",
     "bundle_identifier": "lesoto.Consciousness-Supplementary-Materials"
   },
   "platforms": [
-    "macOS 27.0 or later (configured app target; release validation pending)",
-    "iOS 27.0 or later (configured app target; support and validation pending)"
+    "macOS 27.0 or later (configured app target; device validation pending)",
+    "iOS 27.0 or later (built, installed, and launched on iPhone 11 running iOS 27.4; interaction validation pending)"
   ],
   "interfaces": [
     {
@@ -100,9 +100,9 @@
     {
       "id": "SCI-003",
       "applicability": "R",
-      "status": "Fail",
-      "evidence": "Simulator defaultNumLevels = 3 with no L0-L4 labels; no hierarchy text in user-facing content.",
-      "gap": "Implement and document L0 10-100 ms, L1 100 ms-3 s, L2 1-30 min, L3 hours-days, L4 months-years in simulator and content. Not done here: needs scientific-authority decision on how a 10 ms simulator maps to L0-L4."
+      "status": "Partial",
+      "evidence": "Mathematical Model and APGI Statement define L0-L4 ranges as analytical sampling points on a continuous gradient, not anatomical modules.",
+      "gap": "The three-level synthetic simulator does not implement the optional L0-L4 strata and is explicitly not the canonical v1.2 pipeline."
     },
     {
       "id": "SCI-004",
@@ -116,7 +116,7 @@
       "applicability": "R",
       "status": "Partial",
       "evidence": "contracts/default-parameter-provenance.json labels all 45 scientific defaults 'assumed' with no source reference; checker fails if a constant is added without an entry.",
-      "gap": "Source references and any analytically-derived / post-hoc-calibrated labels require the qualified parameter-registry.yaml. UI does not yet surface the labels."
+      "gap": "All simulator scientific defaults remain labelled assumed until qualified parameter-registry.yaml source references are available."
     },
     {
       "id": "SCI-006",
@@ -167,7 +167,7 @@
       "applicability": "R",
       "status": "Partial",
       "evidence": "Tracked Xcode project, pinned Swift version, reference-pack hashes, release-compatibility.json.",
-      "gap": "No release-bound build record, artifact digests or SBOM; CI uses floating macos-26 image and Xcode selection."
+      "gap": "No source SBOM is generated. Release-bound build records, binary path and digest, and retained verification evidence are outside this audit scope."
     },
     {
       "id": "IMP-002",
@@ -198,9 +198,9 @@
     {
       "id": "DAT-003",
       "applicability": "C",
-      "status": "Partial",
-      "evidence": "Data stored: local bookmarks and cached content (conditional).",
-      "gap": "No approved per-data-class retention/deletion rules."
+      "status": "Implemented",
+      "evidence": "docs/LOCAL_DATA_POLICY.md defines per-class retention and deletion; Clear All App Data removes bookmarks, preferences, cached files, logs, and Spotlight entries.",
+      "gap": ""
     },
     {
       "id": "DAT-004",
@@ -238,9 +238,9 @@
     {
       "id": "INT-001",
       "applicability": "R",
-      "status": "Blocked",
-      "evidence": "Update-feed canonical JSON is documented.",
-      "gap": "Canonical apgi-api schemas and hashes not available; local model-result payload carries data_origin, evidence_status and content_pack_version but not schema/protocol/producer versions."
+      "status": "Partial",
+      "evidence": "Local model-result payload carries data_origin, evidence_status, content_pack_version, producer_version, schema_version, and an explicit non-Protocol-v1.2 marker.",
+      "gap": "Canonical apgi-api schema snapshots and hashes are not available; local payload is not claimed as an interoperable API contract."
     },
     {
       "id": "INT-002",
@@ -288,7 +288,7 @@
       "id": "REL-004",
       "applicability": "R",
       "status": "Partial",
-      "evidence": "contracts/release-compatibility.json lists app 1.0 (build 1), reference pack 2026.10.27, gate table 2026.10.27-pending; Protocol v1.2 and schemas marked pending.",
+      "evidence": "contracts/release-compatibility.json lists app 1.2.0 (build 2), reference pack 2026.12.25, gate table 2026.10.27-pending; Protocol v1.2 and schemas marked pending.",
       "gap": "Tested pairwise combinations; supported rows stay empty by design."
     },
     {

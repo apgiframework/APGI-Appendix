@@ -22,7 +22,6 @@ class URLValidator: ObservableObject {
 
   // MARK: - Trusted Domains
   private let trustedDomains = [
-    "api.apgiframework.com",
     "apgiframework.com",
     "github.com",
     "apple.com"

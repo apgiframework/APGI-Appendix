@@ -100,7 +100,7 @@ final class PerformanceManager: ObservableObject {
   }
 
   func setCachedContent(_ content: CachedContent, for key: String) {
-    self.contentCache.setObject(content, forKey: NSString(string: key))
+    self.contentCache.setObject(content, forKey: NSString(string: key), cost: content.cost)
   }
 
   // MARK: - Search Caching
@@ -110,13 +110,13 @@ final class PerformanceManager: ObservableObject {
   }
 
   func setCachedSearchResults(_ results: CachedSearchResults, for query: String) {
-    self.searchCache.setObject(results, forKey: NSString(string: query))
+    self.searchCache.setObject(results, forKey: NSString(string: query), cost: results.cost)
   }
 
   // MARK: - Performance Optimization
 
   var shouldReduceAnimations: Bool {
-    self.isLowPowerModeEnabled || self.thermalState == .fair || self.thermalState == .serious
+    self.isLowPowerModeEnabled || self.thermalState != .nominal
   }
 
   var shouldLimitConcurrentOperations: Bool {

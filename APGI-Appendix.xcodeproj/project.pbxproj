@@ -3,10 +3,11 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 100;
+	objectVersion = 110;
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B903FBA82E904EC002FADA97 /* BookmarkManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B903FBA82E904EC002FADA98 /* BookmarkManagerTests.swift */; };
 		BE9958DF7CF8588D0BAA38D7 /* TableParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7BEFD175ACFCB168A4655A4 /* TableParserTests.swift */; };
 		E315775C3A2F5F2D074C6BB7 /* APGI_AppendixTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC7200B9C562EAA25D356243 /* APGI_AppendixTests.swift */; };
 		FD721ABDC10700C92A6B1327 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4A6CEF7E14A8DCF96549BADF /* Foundation.framework */; };
@@ -24,7 +25,8 @@
 
 /* Begin PBXFileReference section */
 		006B4DF2CCA9A2E65E7BB402 /* APGI-AppendixTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "APGI-AppendixTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
-		4A6CEF7E14A8DCF96549BADF /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX15.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		4A6CEF7E14A8DCF96549BADF /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
+		B903FBA82E904EC002FADA98 /* BookmarkManagerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BookmarkManagerTests.swift; sourceTree = "<group>"; };
 		DC7200B9C562EAA25D356243 /* APGI_AppendixTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = APGI_AppendixTests.swift; sourceTree = "<group>"; };
 		E7BEFD175ACFCB168A4655A4 /* TableParserTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TableParserTests.swift; sourceTree = "<group>"; };
 		E96DB2782EE904EC002FADA9 /* APGI-Appendix.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "APGI-Appendix.app"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -87,6 +89,7 @@
 			children = (
 				DC7200B9C562EAA25D356243 /* APGI_AppendixTests.swift */,
 				E7BEFD175ACFCB168A4655A4 /* TableParserTests.swift */,
+				B903FBA82E904EC002FADA98 /* BookmarkManagerTests.swift */,
 			);
 			path = "APGI-AppendixTests";
 			sourceTree = "<group>";
@@ -177,7 +180,7 @@
 			);
 			mainGroup = E96DB26F2EE904EC002FADA9;
 			minimizedProjectReferenceProxies = 1;
-			preferredProjectObjectVersion = 100;
+			preferredProjectObjectVersion = 110;
 			productRefGroup = E96DB2792EE904EC002FADA9 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -207,6 +210,7 @@
 			files = (
 				E315775C3A2F5F2D074C6BB7 /* APGI_AppendixTests.swift in Sources */,
 				BE9958DF7CF8588D0BAA38D7 /* TableParserTests.swift in Sources */,
+				B903FBA82E904EC002FADA97 /* BookmarkManagerTests.swift in Sources */,
 			);
 		};
 		E96DB2742EE904EC002FADA9 /* Sources */ = {
@@ -391,7 +395,7 @@
 				CODE_SIGN_ENTITLEMENTS = "APGI-Appendix/APGI-Appendix.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 939E3R72F7;
 				ENABLE_APP_SANDBOX = YES;
@@ -402,14 +406,16 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "APGI-Appendix/Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				"INFOPLIST_KEY_LSMinimumSystemVersion[sdk=macosx*]" = "$(MACOSX_DEPLOYMENT_TARGET)";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				"INFOPLIST_KEY_NSPrincipalClass[sdk=macosx*]" = NSApplication;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "lesoto.Consciousness-Supplementary-Materials";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -434,7 +440,7 @@
 				CODE_SIGN_ENTITLEMENTS = "APGI-Appendix/APGI-Appendix.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEAD_CODE_STRIPPING = YES;
 				DEVELOPMENT_TEAM = 939E3R72F7;
 				ENABLE_APP_SANDBOX = YES;
@@ -445,14 +451,16 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "APGI-Appendix/Info.plist";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.education";
+				"INFOPLIST_KEY_LSMinimumSystemVersion[sdk=macosx*]" = "$(MACOSX_DEPLOYMENT_TARGET)";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				"INFOPLIST_KEY_NSPrincipalClass[sdk=macosx*]" = NSApplication;
 				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "lesoto.Consciousness-Supplementary-Materials";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;

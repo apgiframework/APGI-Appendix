@@ -428,7 +428,7 @@ struct APGINeuralCircuitDiagram: View {
     .padding()
     .background(
       RoundedRectangle(cornerRadius: 12)
-        .fill(Color(NSColor.controlBackgroundColor))
+        .fill(Color.darkNavy)
     )
     .overlay(
       RoundedRectangle(cornerRadius: 12)
@@ -438,13 +438,13 @@ struct APGINeuralCircuitDiagram: View {
 
   private var diagramBackground: some ShapeStyle {
     if self.highContrastMode {
-      return AnyShapeStyle(self.colorScheme == .dark ? Color.black : Color.white)
+      return AnyShapeStyle(Color.spaceBlack)
     }
     return AnyShapeStyle(
       LinearGradient(
         colors: [
-          Color(NSColor.controlBackgroundColor),
-          Color(NSColor.controlBackgroundColor).opacity(0.95)
+          Color.darkNavy,
+          Color.darkNavy.opacity(0.95)
         ],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
@@ -480,6 +480,7 @@ struct NodeView: View {
   let isHovered: Bool
   let showLabel: Bool
   let highContrast: Bool
+  @Environment(\.colorScheme) private var colorScheme
 
   var body: some View {
     VStack(spacing: 4) {
@@ -495,7 +496,7 @@ struct NodeView: View {
         // Abbreviation
         Text(self.node.abbreviation)
           .font(.system(size: self.node.size * 0.25, weight: .bold, design: .rounded))
-          .foregroundColor(.white)
+          .foregroundStyle(self.abbreviationColor)
       }
       .scaleEffect(self.isHovered ? 1.1 : (self.isSelected ? 1.15 : 1.0))
       .animation(.spring(response: 0.3), value: self.isHovered)
@@ -511,6 +512,13 @@ struct NodeView: View {
           .frame(width: self.node.size * 1.5)
       }
     }
+  }
+
+  private var abbreviationColor: Color {
+    if self.highContrast {
+      return self.colorScheme == .dark ? .white : .black
+    }
+    return .onAccent
   }
 
   @ViewBuilder
@@ -602,7 +610,7 @@ struct ConnectionLine: View {
             .foregroundStyle(self.connection.connectionType.color)
             .padding(.horizontal, 4)
             .padding(.vertical, 2)
-            .background(Color(NSColor.windowBackgroundColor).opacity(0.9))
+            .background(Color.spaceBlack.opacity(0.9))
             .clipShape(RoundedRectangle(cornerRadius: 4))
             .position(
               x: (startPoint.x + endPoint.x) / 2,
@@ -714,7 +722,7 @@ struct IgnitionProcessDiagram: View {
 
               Text("\(index + 1)")
                 .font(.system(size: 16, weight: .bold))
-                .foregroundColor(.white)
+                .foregroundStyle(Color.onAccent)
 
               if index == self.currentPhase && self.isAnimating {
                 Circle()
@@ -815,7 +823,7 @@ struct IgnitionProcessDiagram: View {
       }
     }
     .padding()
-    .background(Color(NSColor.controlBackgroundColor))
+    .background(Color.darkNavy)
     .clipShape(RoundedRectangle(cornerRadius: 12))
   }
 

@@ -1174,7 +1174,10 @@ struct APGIDiagnostics: Identifiable, Codable, Equatable {
   var timestamp = Date()
   var data_origin = "synthetic"
   var evidence_status = "illustrative"
-  var content_pack_version = "2026.10.27"
+  var content_pack_version = "2026.12.25"
+  var producer_version = "APGI-Appendix/1.2.0"
+  var schema_version = "apgi-appendix.local-model-result/1"
+  var protocol_version = "none; illustrative simulator is not Protocol v1.2"
 
   let sTotal: Double
   let sIntero: Double
@@ -1375,11 +1378,11 @@ struct APGISimulatorView: View {
   private var headerView: some View {
     HStack {
       VStack(alignment: .leading) {
-        Text("APGI Consciousness Model")
+        Text("Illustrative APGI Simulator")
           .font(.title)
           .fontWeight(.bold)
 
-        Text("Illustrative simulation • synthetic data • pack 2026.10.27")
+        Text("Synthetic heuristic • assumed demo defaults • not the canonical APGI v1.2 pipeline")
           .font(.subheadline)
           .foregroundColor(.secondary)
       }

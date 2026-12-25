@@ -2,79 +2,26 @@ import SwiftUI
 
 struct ApgiMappingView: View {
   private let mappingBody = """
+    APGI: Computational specification and biological hypotheses
 
-    APGI Explicit Mapping
+    The core equations specify computational roles. They do not establish a one-to-one neural implementation. Candidate neural correlates should be presented as hypotheses with evidence appropriate to the measurement and causal claim.
 
-    Mathematical Variable | Proposed Neural Correlate & Biological Implementation
+    Core variable | Computational definition | Biological status
+    Sₜ | Leaky accumulation of additive, centered, precision-weighted excess magnitudes from standardized exteroceptive and interoceptive errors. The stimulus-free mean is zero; Sₜ may be negative. | Latent computational state. Neural measures such as ramping activity require a declared measurement model; no single brain region or cell type is specified by the core.
+    θₜ | Dynamic allostatic state updated by cost minus expected information value, plus a fitted per-ignition increment, then exact mean reversion toward θ₀. | Computational state. A specific circuit implementation remains a hypothesis.
+    θ_eff,t | Threshold read-out used in the ignition comparison; defaults to θₜ. Extensions can add modulators without writing them back into θₜ. | Read-out distinction prevents cumulative modulation artifacts; it does not identify a neural substrate.
+    Bₜ | Logistic ignition propensity σ(γ_sig[Sₜ − θ_eff,t]). A separate continuous-time hazard samples events. | Candidate signatures and mechanisms require empirical tests. Propensity is not a per-step event probability.
 
-    Surprise (Sₜ)
-    Population firing rate of "evidence accumulator" neurons.
+    Strict hard-threshold limit: Accessₜ = 1[Sₜ > θ_eff,t]; equality is subthreshold.
 
-    Primary Location: Supragranular layers (2/3) of the Posterior Parietal Cortex (PPC) and Intraparietal Sulcus (IPS). These regions show ramping activity proportional to accumulated evidence.
-
-    Biological Implementation of dSₜ/dt: Ramping arises from recurrent excitation within local L2/3 microcircuits (pyramidal cells) balanced by feedback inhibition from somatostatin-positive (SOM+) interneurons. The decay term Sₜ/τ is implemented by spike-frequency adaptation in pyramidal cells (via slow K⁺ currents) and synaptic depression.
-
-    Input f(Πₑ·εₑ, ...): Precision-weighted prediction error arrives via (1) thalamocortical input to L4/L5 and (2) corticocortical projections from sensory and insular regions.
-
-    Ignition Threshold (θₜ)
-    Effective membrane potential threshold for NMDA-spike generation in L5 pyramidal cell apical dendrites.
-
-    Biological Implementation of dθₜ/dt:
-
-    γ(θ₀ – θₜ) (Homeostasis): Set by tonic firing of the Thalamic Reticular Nucleus (TRN) which provides baseline GABAergic inhibition to the matrix thalamus, limiting its drive to L1—functioning as the "gatekeeper."
-
-    δ·Bₜ₋₁ (Post-Ignition Refractoriness): Caused by (1) short-term synaptic depression in thalamocortical synapses onto L1/L5; (2) after-hyperpolarization (AHP) in L5 pyramidal cells following a burst; (3) activation of SOM+ interneurons providing delayed feedback inhibition.
-
-    λ·dSₜ/dt (Urgency): Mediated by phasic bursts of Locus Coeruleus–Norepinephrine (LC-NE). NE, via β-adrenergic receptors, potentiates NMDA currents and hyperpolarizes the TRN, directly and rapidly lowering the effective dendritic threshold.
-
-    Ignition Probability (Bₜ)
-    Probability of a self-sustaining, metastable attractor state in the frontoparietal network.
-
-    Biological Implementation of σ(gamma_sig(Sₜ – θₜ)): The "switch" is the NMDA-receptor-mediated calcium spike in the apical tuft of L5 pyramidal cells.
-
-    – When Sₜ > θₜ, the disinhibited matrix thalamus (pulvinar/MD) delivers sufficient coordinated drive to L1 to trigger a regenerative dendritic calcium spike.
-
-    – This spike propagates to the soma; if coincident with perisomatic input from basal dendrites, it triggers a burst of output spikes—implementing coincidence detection as the nonlinear sigmoid.
-
-    – Steepness gamma_sig is determined by apical NMDA receptor density and the degree of thalamic input synchrony.
-
-    Surprise Accumulation
-    Sₜ = Πₑ·|εₑ| + β·Πᵢ·|εᵢ|
-
-    Where:
-    - Sₜ: Total precision-weighted surprise at time t
-    - Πₑ: Exteroceptive precision (reliability of external sensory signals)
-    - |εₑ|: Magnitude of exteroceptive prediction error
-    - Πᵢ: Interoceptive precision (reliability of bodily signals)
-    - |εᵢ|: Magnitude of interoceptive prediction error
-    - β: Somatic bias factor (β ≈ 1.2-1.5 baseline, context-modulated)
-
-    Ignition Probability
-    Bₜ = σ(gamma_sig(Sₜ - θₜ))
-
-    Where:
-    - Bₜ: Probability of ignition at time t (0 to 1)
-    - σ: Sigmoid function σ(x) = 1 / (1 + e^(-x))
-    - gamma_sig: Slope parameter determining steepness of transition
-    - θₜ: Dynamic ignition threshold at time t
-
-    Ignition Decision Rule
-    Ignition occurs when Sₜ > θₜ
-
-    Temporal Dynamics of Surprise
-    dSₜ/dt = −Sₜ/τ + f(Πₑ·εₑ(t), Πᵢ·εᵢ(t)) + σ·η(t)
-
-    Where:
-    - τ: Time constant for surprise decay (τ ≈ 200 ms)
-    - f(·): Integration function combining exteroceptive and interoceptive contributions
-    - σ·η(t): Gaussian white noise with standard deviation σ and with unit variance and σ ≈ 0.1·θ₀ captures intrinsic neural variability.
+    Neuromodulatory gains, somatic markers, urgency, fast refractoriness, attractor/cusp dynamics, oscillatory binding and reservoir networks are extensions or implementation hypotheses. The core does not require them. A protocol should name which extension it tests and specify its measurements, parameters and analysis in advance.
     """
 
   var body: some View {
     ScrollView {
       LazyVStack(alignment: .leading, spacing: 20) {
         EnhancedContentCard(
-          title: "APGI Mapping",
+          title: "APGI: Computational and Biological Mapping",
           content: self.mappingBody,
           category: .mathematical,
           hasDataTable: false

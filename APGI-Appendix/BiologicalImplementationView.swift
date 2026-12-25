@@ -3,37 +3,26 @@ import SwiftUI
 
 struct BiologicalImplementationView: View {
   private let implementationBody = """
+    Biological implementation status
 
-    Variable | Neural Correlate & Mechanism
+    APGI defines a computational core and distinguishes it from implementation hypotheses. The core does not specify one brain region, cell type, receptor or neural circuit for Sₜ, θₜ or Bₜ. Proposed biological mappings require independent measurement and causal evidence.
 
-    Sₜ | Ramping activity in PPC/IPS L2/3; recurrent excitation + SOM+ feedback
+    Computational variable | What APGI specifies | Biological interpretation status
+    Sₜ | Centered, precision-weighted excess drive accumulated over time. | Neural ramping or population activity may be candidate measurements; the latent state is not directly observed and needs a measurement model.
+    θₜ | Allostatic threshold state driven by cost minus value, with recovery toward θ₀. | Candidate metabolic, arousal and circuit correlates are hypotheses, not established implementations.
+    Πᵉ, Πⁱ | Clamped precision estimates and relative gains; neuromodulatory terms are explicitly parameterized. | ACh and NE roles are context-dependent hypotheses, not exclusive one-to-one mappings.
+    Bₜ | Ignition propensity; event sampling follows the declared hazard or a protocol-specific decision window. | Attractor, dendritic-spike and oscillatory mechanisms are implementation hypotheses.
 
-    θₜ | NMDA-spike threshold in L5 apical dendrites; modulated by TRN (homeostasis), AHP/synaptic depression (refractoriness), LC-NE (urgency)
+    Optional extensions | Status
+    Somatic-marker estimate, dopaminergic bias, NE threshold coupling, serotonergic offset, fast refractory term, urgency, multiscale dynamics, oscillatory synchrony and reservoir readout | Extensions that must be named and declared in the protocol; none is required in every APGI test.
 
-    Bₜ | Metastable frontoparietal attractor; NMDA Ca²⁺ spike as sigmoid switch; gamma_sig set by NMDA density + thalamic synchrony
-
-    Πₑ, Πᵢ | ACh ↑ Πₑ; NE ↑ Πᵢ; DA modulates reward salience
-
-    β | Insula-ACC connectivity strength; tuned by orexin for arousal state
-
-    Neuromodulator | APGI Parameter | LNN Mechanism | Receptor | Effect on τᵢ | Effect on θₜ | Effect on β | Conscious Experience | Clinical Example
-
-    ACh | ↑ Πₑ | Shorten τᵢᵉˣᵗᵉʳᵒ | M1 (Gq) | 200→100ms (extero) | —— | —— | Sensory clarity | AD: ↓ACh → cognitive fog
-
-    NE | ↓ θₜ, ↑ Πᵢ | Lower readout threshold; shorten τᵢⁱⁿᵗᵉʳᵒ | β, α1 | 150→60ms (intero) | 0.7→0.5 | — | Urgency, threat | Panic: ↑NE → overwhelming alarm
-
-    DA | Modulate β (reward) | Amplify reward channel gain; adjust β | D1, D2 | 200→80ms (reward) | — | 1.3→0.9 (pursuit) | Motivation, salience | Addiction: DA surge → cue dominance
-
-    5-HT | Stabilize θₜ, Π | Increase γ (homeostasis); narrow Π variance | 5-HT1A, 2A | Stabilize across channels | Stabilize at 0.7 | — | Emotional stability | OCD: ↓5-HT → rigid Π hierarchy
-
-    Histamine (TMN) | Set baseline θ₀ | Global excitability scaling | H1, H2 | Global: τᵢ/2 (awake) | θ₀: 0.95→0.70 | — | Wakefulness capacity | Narcolepsy: ↓histamine → θ₀=0.85
-
-    Orexin | Coordinate β, others | Context-dependent β; meta-modulation | OX1R, OX2R | Via coordinating others | Via coordinating NE, histamine | 1.3→0.8 (hunger) 1.3→1.7 (satiety) | Energy-state awareness | Narcolepsy-1: No orexin → β uncoordinated
+    Clinical boundary
+    Candidate biomarkers require registered predictions, validated measurements, independent replication and appropriate clinical validation. The APGI framework does not currently provide a validated diagnostic or treatment classifier.
     """
 
   var body: some View {
     EnhancedContentCard(
-      title: "Biological Implementation",
+      title: "Biological Implementation: Hypotheses and Evidence",
       content: self.implementationBody,
       category: SectionCategory.biological,
       hasDataTable: true

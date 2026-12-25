@@ -7,16 +7,14 @@ struct EpistemicStandardsView: View {
   @State private var errorMessage: String?
 
   private let standardsTable = """
-    |Claim Type|Required Evidence|APGI Status|
+    |Independent axis|Allowed labels / currency|How to use it|
     |---|---|---|
-    |Level 1: "APGI is metabolically efficient"|Measured J/K during conscious vs. unconscious; comparison to alternatives|Not done|
-    |Level 2: "APGI is information-efficient"|Calculate mutual information, compare to channel capacity|Plausible, incompletely validated|
-    |Level 3: "APGI minimizes free energy"|Show neural dynamics implement gradient descent on F|Some support, contested|
-    |Cross-Level: "Variational efficiency → thermodynamic efficiency"|Quantitative bridge calculation|Critical gap|
-    |Strong Claim: "APGI is thermodynamically necessary"|Prove all alternatives violate physics or use more energy|Unsupported|
-    |Moderate Claim: "APGI is thermodynamically probable"|Show convergent evolution, adaptive value, efficiency arguments|Plausible but incomplete|
-    |Weak Claim: "APGI describes neural mechanisms"|Demonstrate biological implementations match computational functions|Well-supported|
-    |Comparative Frameworks: GNWT, IIT, Re-entry theories|Share Level-1 thermodynamic gaps: invoke energy costs and dissipation without measured Joules/Kelvin or Landauer comparisons; APGI's explicit bridges and standards distinguish it methodologically.|Well-supported|
+    |Epistemic tier|Tier 1: J, W, K, ATP counts · Tier 2: bits, nats, bits/s · Tier 3: AU, seconds, probabilities|Always write “Tier”. AU has no physical conversion without a registered calibration map.|
+    |Temporal stratum|L0–L4|Analytical sampling points on a continuous gradient, not fixed anatomical modules.|
+    |Falsification severity|A: core · B: component/mechanism · C: peripheral/exploratory|Fixed by registration; do not reclassify after data are seen.|
+    |Evidence grade|E0 unspecified · E1 conjecture · E2 indirect · E3 direct preliminary · E4 independent replication · E5 robust multi-method|Attach to a specific claim, not to an inherited theory's reputation.|
+    |Record status|Canonical v1.1 · Canonical v1.2 · Registered · Proposed · Extension · Open · Deprecated · Retired|Every registry record has exactly one status.|
+    |Verification status|Proved · Tested · Assumed · Empirically-supported · Unresolved|A proof establishes a consequence of definitions; a passing test verifies implementation behavior. Neither is empirical evidence.|
     """
 
   var body: some View {
@@ -50,8 +48,8 @@ struct EpistemicStandardsView: View {
             .padding(.horizontal, 20)
             .padding(.top, 20)
 
-          parsedTable.toSwiftUIView()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+          APGITableView(table: parsedTable)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
             .padding(.horizontal, 20)
             .padding(.bottom, 20)
         }

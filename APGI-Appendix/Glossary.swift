@@ -25,12 +25,12 @@ enum GlossaryData {
     GlossaryEntry(
       term: "Allostasis",
       definition:
-        "The process of anticipatory, predictive regulation of the internal milieu to maintain physiological stability through change. It is the primary function driving the APGI Framework's somatic bias, as the brain proactively defends the body's viability, making interoceptive threats potent triggers for conscious ignition."
+        "Regulation of internal state through changing conditions. In APGI, allostasis is expressed in the dynamic threshold: metabolic-cost deviation and expected information value influence its level, while mean reversion governs recovery."
     ),
     GlossaryEntry(
       term: "Attention",
       definition:
-        "A neuromodulatory process that selectively enhances the precision (inverse variance, reliability) of specific sensory or cognitive signals. In the APGI Framework, attention is mechanistically implemented by acetylcholine (for exteroceptive precision, Πₑ) and norepinephrine (for interoceptive precision, Πᵢ), thereby prioritizing signals for processing and potential conscious access."
+        "A family of processes that select or weight information. APGI treats precision as a computational weighting and proposes neuromodulatory influences, but does not claim that acetylcholine and norepinephrine map exclusively to one precision role in every context."
     ),
     GlossaryEntry(
       term: "Bayesian Inference",
@@ -40,22 +40,22 @@ enum GlossaryData {
     GlossaryEntry(
       term: "Conscious Access",
       definition:
-        "The global availability of information for verbal report, reasoning, long-term memory encoding and flexible behavioral control. This is the primary explanatory target of the APGI Framework, formally modeled as the outcome of a precision-gated ignition process. It is considered functionally and potentially phenomenally distinct from fringe or unreportable states."
+        "Availability of information for flexible report, decision and deliberate control. This is APGI's target as it does not, by itself, establish phenomenal consciousness or subjective experience."
     ),
     GlossaryEntry(
       term: "Criticality",
       definition:
-        "A state of a dynamical system poised at a phase transition between order and disorder, often characterized by power-law statistics and optimal computational properties. The APGI Framework proposes that the brain operates near criticality and the ignition transition shares features of a critical bifurcation."
+        "A regime near a phase transition in a dynamical system. Criticality and bifurcation accounts are implementation hypotheses or extensions in APGI; spectral slopes and scale-free properties do not uniquely identify consciousness."
     ),
     GlossaryEntry(
       term: "E/I Balance (Excitation/Inhibition Balance)",
       definition:
-        "The dynamic equilibrium between excitatory and inhibitory neural activity, critical for stable network function. The APGI Framework specifies that ignition involves a transient, localized shift in this balance where recurrent excitation in thalamocortical loops overcomes local inhibition (e.g., from parvalbumin-positive interneurons) to enable a metastable, high-firing attractor state."
+        "The balance between excitatory and inhibitory neural activity. APGI does not require a particular E/I mechanism for ignition; thalamocortical, attractor and interneuron accounts are candidate implementation hypotheses that need their own evidence."
     ),
     GlossaryEntry(
       term: "Exteroception",
       definition:
-        "Sensing of the external world through vision, audition, somatosensation, taste and smell. In the APGI Framework, exteroceptive signals generate prediction errors (εₑ) that are weighted by exteroceptive precision (Πₑ), typically modulated by acetylcholine."
+        "Sensing of the external world through vision, audition, somatosensation, taste and smell. In APGI, standardized exteroceptive prediction error and relative precision contribute to the minimal-core drive. A specific neuromodulatory mapping, including acetylcholine effects, is an extension or implementation hypothesis."
     ),
     GlossaryEntry(
       term: "Expected Free Energy",
@@ -75,22 +75,22 @@ enum GlossaryData {
     GlossaryEntry(
       term: "Generative Model",
       definition:
-        "The brain's internal model of the causal structure of the world and the body. It generates predictions about sensory inputs and is updated via prediction errors. The APGI Framework posits a hierarchical generative model with segregated but interacting exteroceptive and interoceptive streams."
+        "A model that generates predictions about sensory inputs and can be updated using prediction errors. APGI uses exteroceptive and interoceptive prediction-error channels in its minimal core, while a particular hierarchical neural architecture remains an implementation hypothesis."
     ),
     GlossaryEntry(
       term: "Global Ignition",
       definition:
-        "A non-linear, all-or-none transition (typically unfolding over ~300-500ms) in which a sufficiently strong, precision-weighted surprise signal (Sₜ > θₜ) triggers widespread, sustained and recurrent activation across frontoparietal and thalamocortical networks."
+        "The thresholded access event in APGI's account. In the hard-threshold limit, Accessₜ = 1[Sₜ > θ_eff,t], with strict inequality. The probabilistic core models an ignition propensity and samples events through a continuous-time hazard. Specific neural implementations and event durations are hypotheses, not part of the minimal core."
     ),
     GlossaryEntry(
       term: "Global Workspace",
       definition:
-        "A theoretical architecture proposing a brain-wide broadcasting system that makes information globally accessible to specialized processors. The APGI Framework embeds the GNW within a predictive, metabolic and embodied architecture, providing a normative mechanism (precision-weighted surprise) for which contents gain access to the workspace."
+        "A theoretical architecture in which information becomes broadly available to specialized processes. APGI treats global-workspace ideas as inherited or auxiliary mechanisms; agreement with them is not evidence for APGI's distinctive commitments."
     ),
     GlossaryEntry(
       term: "Hierarchical Predictive Coding",
       definition:
-        "A neural implementation of Bayesian inference where prediction errors propagate up a cortical hierarchy to update beliefs while predictions propagate down to explain away sensory data. The APGI Framework uses this as its core computational architecture."
+        "A family of models in which predictions and prediction errors are exchanged across levels. Predictive processing is an inherited or auxiliary mechanism in APGI, not a required ingredient of every test of its minimal core."
     ),
     GlossaryEntry(
       term: "Homeostasis",
@@ -105,7 +105,7 @@ enum GlossaryData {
     GlossaryEntry(
       term: "Ignition Threshold (θₜ)",
       definition:
-        "A dynamic, metabolically-gated barrier that precision-weighted surprise (Sₜ) must exceed to trigger global ignition. It is not static but adapts based on recent conscious events (post-ignition refractory period), urgency and baseline neuromodulatory tone (e.g., lowered by NE, raised by 5-HT)."
+        "The dynamic threshold state θₜ that regulates access. In the core it changes with metabolic-cost deviation and expected information value and recovers toward θ₀. θ_eff is a comparison read-out; declared modulators are not written back to θₜ. Fast refractoriness, urgency and specific neuromodulatory effects are extensions."
     ),
     GlossaryEntry(
       term: "Integrated Information Theory (IIT)",
@@ -115,7 +115,7 @@ enum GlossaryData {
     GlossaryEntry(
       term: "Interoception",
       definition:
-        "The sense of the internal state of the body, including visceral, cardiovascular, respiratory and metabolic signals. In the APGI Framework, interoceptive prediction errors (εᵢ) are assigned a baseline priority (somatic bias, β) and weighted by interoceptive precision (Πᵢ), typically modulated by norepinephrine, making them potent drivers of conscious access."
+        "Sensing and inference about the body's internal state. APGI includes an interoceptive prediction-error channel alongside an exteroceptive channel. HEP is not established as a valid measure of interoceptive precision, and no single neuromodulator role is assumed across all contexts."
     ),
     GlossaryEntry(
       term: "Landauer's Principle",
@@ -135,7 +135,7 @@ enum GlossaryData {
     GlossaryEntry(
       term: "Phenomenal Consciousness",
       definition:
-        "The subjective, qualitative aspect of experience (qualia)—what it is like to see red, feel pain or be oneself. The APGI Framework deliberately brackets the \"hard problem\" of explaining phenomenal consciousness, focusing instead on providing a sufficient mechanism for access consciousness while acknowledging they typically co-occur."
+        "The subjective, qualitative aspect of experience—what it is like to see red or feel pain. It is outside the explanatory claim made by APGI; phenomenal consciousness is not an epistemic tier."
     ),
     GlossaryEntry(
       term: "Phenomenal Unity",
@@ -145,17 +145,17 @@ enum GlossaryData {
     GlossaryEntry(
       term: "Precision (Π)",
       definition:
-        "The inverse variance (1/σ²) of a probability distribution; in neural terms, it corresponds to the confidence or reliability assigned to a prediction or a prediction error signal. It is dynamically modulated by neuromodulators (ACh, NE) and implements a mechanistic, Bayesian form of attention. The degree of gain modulation applied to prediction errors, reflecting the relative weighting of sensory evidence in updating internal models. Measured as the amplitude scaling factor of prediction error units in neural responses, often quantified through electrophysiological or fMRI signal variability analysis."
+        "A computational inverse-variance weighting of prediction errors. APGI distinguishes raw inverse variance, clamped precision, precision after modulation, and relative precision Π_rel = Π_eff/Π̄. Neural measurement mappings require explicit models and are not established by the notation alone."
     ),
     GlossaryEntry(
       term: "Prediction Error (ε)",
       definition:
-        "The mismatch between a sensory input (exteroceptive or interoceptive) and the brain's top-down prediction. It is the fundamental signal that drives learning, belief updating and when sufficiently precision-weighted, can trigger conscious access. The neural response generated by a mismatch between expected and actual sensory input. Measured as the difference in firing rates, EEG/MEG signal amplitudes or BOLD signal deviations between predicted and observed stimuli, typically standardized to baseline activity levels."
+        "The signed mismatch between an observed input and its generative-model prediction. APGI standardizes errors against reference statistics that exclude the current sample; the neural measurement model must be declared for each study."
     ),
     GlossaryEntry(
       term: "Precision-Weighted Surprise (Sₜ)",
       definition:
-        "The key driving variable in the APGI Framework. It is the accumulated sum of exteroceptive and interoceptive prediction errors, each scaled by their respective precision (Sₜ = Πₑ·|εₑ| + β·Πᵢ·|εᵢ|). This quantity is compared against the ignition threshold (θₜ) to determine conscious access."
+        "The accumulated excess drive in APGI's minimal core. At each step, relative exteroceptive and interoceptive precisions weight centered error magnitudes: S_inst = Πᵉ_rel,eff|zᵉ|_ex + Πⁱ_rel,eff|zⁱ_eff|_ex, where |z|_ex = |z| − √(2/π). The drive has stimulus-free mean zero and may be negative."
     ),
     GlossaryEntry(
       term: "Self-Model",
@@ -180,7 +180,7 @@ enum GlossaryData {
     GlossaryEntry(
       term: "Thermodynamic Costs",
       definition:
-        "The metabolic energy required for neural processes. The APGI Framework emphasizes that global ignition is metabolically expensive and involves NMDA activation, sustained firing, neuromodulator release which provides the evolutionary rationale for a dynamic ignition threshold—consciousness is deployed only when benefits outweigh costs."
+        "Energy expenditure associated with biological processes. APGI's thermodynamic bridge is an extension and requires calibrated measurements and declared levels of description. Thermodynamic or Landauer calculations do not directly measure neural efficiency."
     ),
     GlossaryEntry(
       term: "Threshold (θₜ)",

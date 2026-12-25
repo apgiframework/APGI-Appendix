@@ -42,6 +42,7 @@ struct BookmarkButton: View {
       if self.isBookmarked {
         Button("Remove Bookmark") {
           self.bookmarkManager.removeBookmark(self.tab)
+          guard self.bookmarkManager.storageError == nil else { return }
           // Show feedback animation
           withAnimation(.easeInOut(duration: 0.3)) {
             self.feedbackMessage = "Bookmark removed"
@@ -71,6 +72,7 @@ struct BookmarkButton: View {
       self.bookmarkManager.addBookmark(self.tab)
     }
 
+    guard self.bookmarkManager.storageError == nil else { return }
     // Show feedback animation
     withAnimation(.easeInOut(duration: 0.3)) {
       self.showFeedback = true

@@ -7,19 +7,42 @@ import XCTest
 @MainActor
 final class BookmarkManagerTests: XCTestCase {
 
-  var bookmarkManager: BookmarkManager
+  private final class MemoryStore: BookmarkStorage {
+    var saved: [String]?
+    var readable = true
+    var writable = true
 
-  override func setUp() {
-    super.setUp()
-    bookmarkManager = BookmarkManager()
-    // Clear any existing bookmarks before each test
-    bookmarkManager.clearAllBookmarksForTesting()
+    func loadBookmarks() throws -> [String]? {
+      guard self.readable else { throw CocoaError(.fileReadNoPermission) }
+      return self.saved
+    }
+
+    func storeBookmarks(_ bookmarks: [String]) -> Bool {
+      guard self.writable else { return false }
+      self.saved = bookmarks
+      return true
+    }
+
+    func deleteBookmarks() -> Bool {
+      guard self.writable else { return false }
+      self.saved = nil
+      return true
+    }
   }
 
-  override func tearDown() {
-    bookmarkManager.clearAllBookmarksForTesting()
-    bookmarkManager = nil
-    super.tearDown()
+  private let storage = MemoryStore()
+  private let notifications = NotificationCenter()
+  private let suite = "APGI-BookmarkTests-" + UUID().uuidString
+  private lazy var defaults: UserDefaults = {
+    guard let defaults = UserDefaults(suiteName: self.suite) else {
+      preconditionFailure("Cannot create test defaults")
+    }
+    return defaults
+  }()
+  private lazy var bookmarkManager = self.makeManager()
+
+  private func makeManager() -> BookmarkManager {
+    BookmarkManager(storage: self.storage, defaults: self.defaults, notifications: self.notifications)
   }
 
   // MARK: - Add Bookmark Tests
@@ -163,7 +186,7 @@ final class BookmarkManagerTests: XCTestCase {
     XCTAssertEqual(bookmarkManager.bookmarks.count, 3)
 
     // Post the clear notification
-    NotificationCenter.default.post(name: .clearAllBookmarks, object: nil)
+    self.notifications.post(name: .clearAllBookmarks, object: nil)
 
     // Wait for notification to be processed
     let expectation = XCTestExpectation(description: "Clear bookmarks notification")
@@ -177,7 +200,7 @@ final class BookmarkManagerTests: XCTestCase {
 
   func testClearAllBookmarksWhenEmpty() {
     // Clear when already empty should not cause issues
-    NotificationCenter.default.post(name: .clearAllBookmarks, object: nil)
+    self.notifications.post(name: .clearAllBookmarks, object: nil)
 
     let expectation = XCTestExpectation(description: "Clear empty bookmarks")
     DispatchQueue.main.async {
@@ -196,21 +219,21 @@ final class BookmarkManagerTests: XCTestCase {
     bookmarkManager.addBookmark(tab)
 
     // Create a new instance to test persistence
-    let newManager = BookmarkManager()
+    let newManager = self.makeManager()
 
     XCTAssertTrue(newManager.isBookmarked(tab))
     XCTAssertEqual(newManager.bookmarks.count, 1)
   }
 
   func testPersistenceAcrossInstances() {
-    let tabs: [Tab] = [.ignitionTimeline, .neuromodulators, .apgiSimulator]
+    let tabs: [Tab] = [.ignitionTimeline, .neuromodulatorEffects, .apgiSimulator]
 
     for tab in tabs {
       bookmarkManager.addBookmark(tab)
     }
 
     // Create fresh instance
-    let newManager = BookmarkManager()
+    let newManager = self.makeManager()
 
     XCTAssertEqual(newManager.bookmarks.count, 3)
 
@@ -221,58 +244,46 @@ final class BookmarkManagerTests: XCTestCase {
 
   // MARK: - Migration Tests
 
-  func testMigrationFromLegacyKeychain() {
-    // Simulate legacy bookmarks in UserDefaults
-    let legacyBookmarks = ["methodology", "mathematical_model", "glossary"]
-    UserDefaults.standard.set(legacyBookmarks, forKey: "APGIBookmarks")
-
-    // Clear keychain to force migration
-    _ = KeychainHelper.shared.delete(for: "APGIBookmarks")
-
-    // Create new manager which should migrate
-    let newManager = BookmarkManager()
-
-    // Should have migrated legacy bookmarks
-    XCTAssertEqual(newManager.bookmarks.count, 3)
-    XCTAssertTrue(newManager.isBookmarked(.methodology))
-    XCTAssertTrue(newManager.isBookmarked(.mathematicalModel))
-    XCTAssertTrue(newManager.isBookmarked(.glossary))
-
-    // Cleanup
-    UserDefaults.standard.removeObject(forKey: "APGIBookmarks")
+  func testLegacyMigrationRemovesDefaultsOnlyAfterPersistence() {
+    defer { self.defaults.removePersistentDomain(forName: self.suite) }
+    for key in ["APGIBookmarks", "bookmarkedTabs"] {
+      self.storage.saved = nil
+      let ids = [Tab.methodology.id, Tab.glossary.id]
+      self.defaults.set(ids, forKey: key)
+      self.storage.writable = false
+      XCTAssertEqual(self.makeManager().bookmarks, ids)
+      XCTAssertEqual(self.defaults.stringArray(forKey: key), ids)
+      self.storage.writable = true
+      XCTAssertEqual(self.makeManager().bookmarks, ids)
+      XCTAssertEqual(self.storage.saved, ids)
+      XCTAssertNil(self.defaults.object(forKey: key))
+    }
   }
 
-  func testMigrationFromBookmarkedTabs() {
-    // Simulate very old legacy bookmarks
-    let oldBookmarks = ["ignition_timeline", "bibliography"]
-    UserDefaults.standard.set(oldBookmarks, forKey: "bookmarkedTabs")
-
-    // Clear keychain to force migration path
-    _ = KeychainHelper.shared.delete(for: "APGIBookmarks")
-
-    // Create new manager
-    let newManager = BookmarkManager()
-
-    // Should have migrated old bookmarks if no new format exists
-    // Note: The actual behavior depends on migration implementation
-
-    // Cleanup
-    UserDefaults.standard.removeObject(forKey: "bookmarkedTabs")
-    UserDefaults.standard.removeObject(forKey: "APGIBookmarks")
+  func testReadFailureCannotOverwriteExistingBookmarks() {
+    self.storage.saved = [Tab.glossary.id]
+    self.storage.readable = false
+    let manager = self.makeManager()
+    manager.addBookmark(.methodology)
+    XCTAssertNotNil(manager.storageError)
+    XCTAssertEqual(self.storage.saved, [Tab.glossary.id])
+    self.storage.readable = true
+    manager.addBookmark(.methodology)
+    XCTAssertEqual(self.storage.saved, [Tab.glossary.id, Tab.methodology.id])
   }
 
-  func testMigrationClearsLegacyData() {
-    let legacyBookmarks = ["methodology"]
-    UserDefaults.standard.set(legacyBookmarks, forKey: "APGIBookmarks")
-
-    // Clear keychain
-    _ = KeychainHelper.shared.delete(for: "APGIBookmarks")
-
-    // Create manager
-    _ = BookmarkManager()
-
-    // Legacy data should be cleared after migration
-    XCTAssertNil(UserDefaults.standard.stringArray(forKey: "APGIBookmarks"))
+  func testFailedChangesKeepLastSavedState() {
+    let manager = self.bookmarkManager
+    manager.addBookmark(.glossary)
+    manager.addBookmark(.methodology)
+    self.storage.writable = false
+    manager.removeBookmark(.glossary)
+    XCTAssertNil(manager.lastAction)
+    manager.moveBookmarks(from: [0], to: 2)
+    self.notifications.post(name: .clearAllBookmarks, object: nil)
+    XCTAssertNotNil(manager.storageError)
+    XCTAssertEqual(manager.bookmarks, [Tab.glossary.id, Tab.methodology.id])
+    XCTAssertEqual(manager.bookmarks, self.storage.saved)
   }
 
   // MARK: - Is Bookmarked Tests
@@ -309,7 +320,7 @@ final class BookmarkManagerTests: XCTestCase {
     XCTAssertEqual(bookmarkManager.bookmarks.first, tab.id)
 
     // Create new instance and verify
-    let newManager = BookmarkManager()
+    let newManager = self.makeManager()
     XCTAssertEqual(newManager.bookmarks.first, tab.id)
   }
 
@@ -334,16 +345,5 @@ final class BookmarkManagerTests: XCTestCase {
     XCTAssertEqual(bookmarkManager.bookmarks[0], tabs[0].id)
     XCTAssertEqual(bookmarkManager.bookmarks[1], tabs[1].id)
     XCTAssertEqual(bookmarkManager.bookmarks[2], tabs[2].id)
-  }
-}
-
-// MARK: - BookmarkManager Extension for Testing
-
-extension BookmarkManager {
-  /// Clears all bookmarks for testing purposes
-  func clearAllBookmarksForTesting() {
-    bookmarks.removeAll()
-    _ = KeychainHelper.shared.delete(for: "APGIBookmarks")
-    lastAction = nil
   }
 }

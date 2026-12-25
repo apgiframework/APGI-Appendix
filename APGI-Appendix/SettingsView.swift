@@ -18,6 +18,7 @@ struct EnhancedSettingsView: View {
 
 struct SettingsView: View {
   @EnvironmentObject private var themeManager: ThemeManager
+  @EnvironmentObject private var bookmarkManager: BookmarkManager
 
   var body: some View {
     TabView {
@@ -26,8 +27,6 @@ struct SettingsView: View {
         Text("General")
           .font(.title2.bold())
           .padding(.bottom)
-
-        APGIConnectionView()
 
         // Font Size
         VStack(alignment: .leading, spacing: 8) {
@@ -94,7 +93,7 @@ struct SettingsView: View {
                 .overlay(
                   Circle()
                     .stroke(Color.primary, lineWidth: 2)
-                    .opacity(themeManager.selectedThemeColor == color ? 0.8 : 0)
+                    .opacity(themeManager.selectedAccentHex == color.toHex() ? 0.8 : 0)
                     .padding(-4)
                 )
                 .onTapGesture {
@@ -118,6 +117,9 @@ struct SettingsView: View {
           .padding(.bottom)
 
         Toggle("Auto-save Bookmarks", isOn: self.$themeManager.autoSaveBookmarks)
+          .onChange(of: self.themeManager.autoSaveBookmarks) { _, enabled in
+            if enabled { self.bookmarkManager.persistCurrentBookmarksIfEnabled() }
+          }
 
         Divider()
 
@@ -155,7 +157,6 @@ struct SettingsView: View {
           VersionInfoView()
           Text("Allostatic Precision-Gated Ignition")
           Text("Website: https://apgiframework.com")
-          Text("API: https://api.apgiframework.com")
           Text("Source: https://github.com/apgiframework/APGI-Appendix")
             .font(.caption).textSelection(.enabled)
         }
@@ -180,14 +181,6 @@ struct SettingsView: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity)
   }
 
-  private func clearAllBookmarks() {
-    // Clear any legacy bookmarks from UserDefaults
-    UserDefaults.standard.removeObject(forKey: "bookmarkedTabs")
-    UserDefaults.standard.removeObject(forKey: "APGIBookmarks")
-
-    // Clear bookmark manager state
-    NotificationCenter.default.post(name: .clearAllBookmarks, object: nil)
-  }
 }
 
 struct BookmarkListView: View {
@@ -233,8 +226,7 @@ struct BookmarkListView: View {
           }
         }
         .onMove { indices, newOffset in
-          self.bookmarkManager.bookmarks.move(fromOffsets: indices, toOffset: newOffset)
-          self.bookmarkManager.saveBookmarks()
+          self.bookmarkManager.moveBookmarks(from: indices, to: newOffset)
         }
       }
       .frame(height: min(CGFloat(self.bookmarkManager.bookmarks.count) * 60 + 20, 200))
@@ -262,8 +254,6 @@ struct PrivacySettingsView: View {
           .font(.title2.bold())
           .padding(.bottom)
 
-        // Note: Auto-update checks removed - app no longer depends on external API
-
         // Data Collection Controls
         VStack(alignment: .leading, spacing: 12) {
           Text("Data Collection")
@@ -282,6 +272,9 @@ struct PrivacySettingsView: View {
             Text("Log retention: \(Int(logRetentionDays)) days")
               .font(.subheadline)
             Slider(value: $logRetentionDays, in: 7...90, step: 1)
+              .onChange(of: self.logRetentionDays) { _, _ in
+                ErrorLogger.shared.applyRetentionPolicy()
+              }
           }
         }
 
@@ -299,7 +292,7 @@ struct PrivacySettingsView: View {
             .foregroundColor(.red)
             .help("Remove all bookmarks, settings, and cached data")
 
-            Text("This will reset bookmarks, appearance settings, and preferences to defaults. Log files and Spotlight index will also be cleared.")
+            Text("This will reset bookmarks, appearance settings, and preferences to defaults. Cached content, log files, and the Spotlight index will also be cleared.")
               .font(.caption)
               .foregroundStyle(.secondary)
           }
@@ -326,7 +319,7 @@ struct PrivacySettingsView: View {
         clearAllAppData()
       }
     } message: {
-      Text("This will permanently delete all your bookmarks, settings, and log history. This action cannot be undone.")
+      Text("This will permanently delete your bookmarks, settings, cached files, search index, and log history. This action cannot be undone.")
     }
     .alert("Reset to Factory Defaults?", isPresented: $showingResetConfirmation) {
       Button("Cancel", role: .cancel) {}
@@ -351,40 +344,32 @@ struct PrivacySettingsView: View {
   }
 
   private func clearAllAppData() {
+    // Remove content cached by older app versions alongside user data.
+    ContentCacheManager.shared.clearAllCache()
+
     // Clear bookmarks
     NotificationCenter.default.post(name: .clearAllBookmarks, object: nil)
 
-    // Clear settings
+    // Clear all app-scoped preferences, including legacy content and onboarding state.
     let defaults = UserDefaults.standard
-    defaults.removeObject(forKey: "contentFontSize")
-    defaults.removeObject(forKey: "sidebarVisible")
-    defaults.removeObject(forKey: "focusModeEnabled")
-    defaults.removeObject(forKey: "highContrastMode")
+    if let bundleIdentifier = Bundle.main.bundleIdentifier {
+      defaults.removePersistentDomain(forName: bundleIdentifier)
+    }
 
     // Clear logs
     ErrorLogger.shared.clearLogs()
 
-    // Apply log retention
-    ErrorLogger.shared.applyRetentionPolicy()
+    // Clear the local Spotlight index.
+    CSSearchableIndex.default().deleteAllSearchableItems()
 
     // Reset theme to defaults
     ThemeManager.shared.resetToDefaults()
 
-    logInfo("All app data cleared by user", context: "PrivacySettingsView")
   }
 
   private func resetToFactoryDefaults() {
-    // First clear all data
+    // The clear action already removes app data and the Spotlight index.
     clearAllAppData()
-
-    // Remove all app-specific UserDefaults
-    let bundleId = Bundle.main.bundleIdentifier ?? "com.apgi.appendix"
-    UserDefaults.standard.removePersistentDomain(forName: bundleId)
-
-    // Clear Spotlight index
-    CSSearchableIndex.default().deleteAllSearchableItems()
-
-    logInfo("Factory reset completed by user", context: "PrivacySettingsView")
   }
 }
 

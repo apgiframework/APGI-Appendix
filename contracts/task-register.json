@@ -270,7 +270,7 @@
       "task": "Ship reference content as versioned packs with evidence-status labels",
       "status": "Implemented",
       "class": "implemented",
-      "evidence": "Versioned reference pack 2026.10.27, hashes and evidence labels present; hash check passes.",
+      "evidence": "Versioned reference pack 2026.12.25, hashes and evidence labels present; hash check passes.",
       "external_dependency": null
     },
     {

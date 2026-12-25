@@ -25,6 +25,14 @@ enum AppTheme: String, CaseIterable, Identifiable {
     case .system: return "circle.lefthalf.filled"
     }
   }
+
+  var colorScheme: ColorScheme? {
+    switch self {
+    case .light: return .light
+    case .dark: return .dark
+    case .system: return nil
+    }
+  }
 }
 
 // MARK: - Theme Manager
@@ -46,14 +54,29 @@ class ThemeManager: ObservableObject {
   @AppStorage("enableAnimations") var enableAnimations: Bool = true
   @AppStorage("sidebarVisible") var sidebarVisible: Bool = true
   @AppStorage("focusModeEnabled") var focusModeEnabled: Bool = false
-  @AppStorage("accentColorHex") private var accentColorHex: String = "#00B4FF"
+  @AppStorage("accentColorHex") private var accentColorHex: String = "#0056B3"
+
+  var selectedAccentHex: String {
+    let value = accentColorHex.uppercased()
+    return value == "#00B4FF" ? "#0056B3" : value
+  }
 
   var selectedThemeColor: Color {
     get {
-      Color(hex: accentColorHex) ?? .thresholdBlue
+      let lightHex = self.selectedAccentHex
+      let darkHex: String
+      switch lightHex.uppercased() {
+      case "#0056B3", "#007AFF": darkHex = "#72B7FF"
+      case "#6633CC", "#AF52DE": darkHex = "#C3A6FF"
+      case "#087443", "#34C759": darkHex = "#65D6A0"
+      case "#8A5700", "#FF9500": darkHex = "#FFD166"
+      case "#B42318", "#FF2D55": darkHex = "#FF8A80"
+      default: darkHex = "#9CCBFF"
+      }
+      return Color.adaptive(lightHex: lightHex, darkHex: darkHex)
     }
     set {
-      accentColorHex = newValue.toHex() ?? "#00B4FF"
+      accentColorHex = newValue.toHex() ?? "#0056B3"
       objectWillChange.send()
     }
   }
@@ -69,11 +92,11 @@ class ThemeManager: ObservableObject {
   @ScaledMetric(relativeTo: .footnote) var footnoteFontSize: CGFloat = 14
 
   var backgroundColor: Color {
-    return Color.white
+    .spaceBlack
   }
 
   private init() {
-    // Default to light mode
+    // Preserve the app's Light default on first launch; System remains an explicit option.
     if UserDefaults.standard.string(forKey: "selectedTheme") == nil {
         self.selectedTheme = .light
     } else {

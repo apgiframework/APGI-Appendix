@@ -47,47 +47,47 @@ struct APGICommands: Commands {
 
     CommandMenu("Navigate") {
       Button("Biological Implementation") {
-        NotificationCenter.default.post(name: .navigateToSection, object: "biological")
+        self.navigateToTab(.biologicalImplementation)
       }
       .keyboardShortcut("1", modifiers: [.command])
 
       Button("Neuromodulators") {
-        NotificationCenter.default.post(name: .navigateToSection, object: "neuromodulators")
+        self.navigateToTab(.neuromodulatorEffects)
       }
       .keyboardShortcut("2", modifiers: [.command])
 
-      Button("Clinical Translations") {
-        NotificationCenter.default.post(name: .navigateToSection, object: "clinical")
+      Button("Disorders & Conditions") {
+        self.navigateToTab(.disordersConditions)
       }
       .keyboardShortcut("3", modifiers: [.command])
 
       Button("Mathematical Framework") {
-        NotificationCenter.default.post(name: .navigateToSection, object: "mathematical")
+        self.navigateToTab(.mathematicalModel)
       }
       .keyboardShortcut("4", modifiers: [.command])
 
       Button("Psychiatric Disorders") {
-        NotificationCenter.default.post(name: .navigateToSection, object: "psychiatric")
+        self.navigateToTab(.psychiatricDisorders)
       }
       .keyboardShortcut("5", modifiers: [.command])
 
       Button("Life Stages") {
-        NotificationCenter.default.post(name: .navigateToSection, object: "life")
+        self.navigateToTab(.lifeStages)
       }
       .keyboardShortcut("6", modifiers: [.command])
 
       Button("Epistemic Standards") {
-        NotificationCenter.default.post(name: .navigateToSection, object: "standards")
+        self.navigateToTab(.epistemicStandards)
       }
       .keyboardShortcut("7", modifiers: [.command])
 
       Button("Bibliography") {
-        NotificationCenter.default.post(name: .navigateToSection, object: "bibliography")
+        self.navigateToTab(.bibliography)
       }
       .keyboardShortcut("8", modifiers: [.command])
 
       Button("APGI Statement") {
-        NotificationCenter.default.post(name: .navigateToSection, object: "statement")
+        self.navigateToTab(.apgiStatement)
       }
       .keyboardShortcut("9", modifiers: [.command])
 
@@ -190,12 +190,6 @@ struct APGICommands: Commands {
 
       Divider()
 
-      Button("Check for Updates") {
-        self.checkForUpdates()
-      }
-
-      Divider()
-
       Button("Report Issue") {
         self.reportIssue()
       }
@@ -239,15 +233,15 @@ struct APGICommands: Commands {
   // MARK: - Navigation Actions
 
   private func navigateToBiological() {
-    NotificationCenter.default.post(name: .navigateToSection, object: "biological")
+    self.navigateToTab(.biologicalImplementation)
   }
 
   private func navigateToNeuromodulators() {
-    NotificationCenter.default.post(name: .navigateToSection, object: "neuromodulators")
+    self.navigateToTab(.neuromodulatorEffects)
   }
 
   private func navigateToClinical() {
-    NotificationCenter.default.post(name: .navigateToSection, object: "clinical")
+    self.navigateToTab(.disordersConditions)
   }
 
   private func navigateToNext() {
@@ -318,10 +312,6 @@ struct APGICommands: Commands {
     NotificationCenter.default.post(name: .printCurrentSection, object: nil)
   }
 
-  private func checkForUpdates() {
-    NotificationCenter.default.post(name: .checkForUpdates, object: nil)
-  }
-
   private func reportIssue() {
     if let url = URL(string: "https://github.com/apgiframework/APGI-Appendix/issues") {
       NSWorkspace.shared.open(url)
@@ -346,7 +336,6 @@ extension Notification.Name {
   static let exportCurrentSection = Notification.Name("exportCurrentSection")
   static let copyCitation = Notification.Name("copyCitation")
   static let openHelpGuide = Notification.Name("openHelpGuide")
-  static let checkForUpdates = Notification.Name("checkForUpdates")
   static let printCurrentSection = Notification.Name("printCurrentSection")
   static let toggleAllSections = Notification.Name("toggleAllSections")
   static let scrollToTables = Notification.Name("scrollToTables")

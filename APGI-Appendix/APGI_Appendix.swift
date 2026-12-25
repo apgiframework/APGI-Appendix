@@ -35,13 +35,21 @@ struct APGIAppendixApp: App {
         .environmentObject(self.navigationManager)
         .environmentObject(self.memoryMonitor)
         .environmentObject(self.bookmarkManager)
-        .task { await APGIConnection.shared.checkOnce() }
+        .preferredColorScheme(self.themeManager.selectedTheme.colorScheme)
+        .tint(self.themeManager.selectedThemeColor)
+        .transaction { transaction in
+          if !self.themeManager.enableAnimations {
+            transaction.animation = nil
+          }
+        }
         .onAppear {
           // Conditionally start memory monitoring based on user preferences
           if self.enableMemoryMonitoring {
             // Defer startup to reduce launch time impact
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-              self.memoryMonitor.startMonitoring(interval: 30.0)
+              if self.enableMemoryMonitoring {
+                self.memoryMonitor.startMonitoring(interval: 30.0)
+              }
             }
           }
 
@@ -50,8 +58,24 @@ struct APGIAppendixApp: App {
             // Defer indexing to reduce launch time impact
             Task { @MainActor in
               try? await Task.sleep(nanoseconds: 3_000_000_000)
-              SpotlightManager.shared.indexAllContent()
+              if self.enableSpotlightIndexing {
+                SpotlightManager.shared.indexAllContent()
+              }
             }
+          }
+        }
+        .onChange(of: self.enableMemoryMonitoring) { _, enabled in
+          if enabled {
+            self.memoryMonitor.startMonitoring(interval: 30.0)
+          } else {
+            self.memoryMonitor.stopMonitoring()
+          }
+        }
+        .onChange(of: self.enableSpotlightIndexing) { _, enabled in
+          if enabled {
+            SpotlightManager.shared.indexAllContent()
+          } else {
+            SpotlightManager.shared.removeAllContent()
           }
         }
     }

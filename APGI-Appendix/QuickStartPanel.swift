@@ -124,9 +124,9 @@ struct StepCard: View {
       // Step number
       Text("\(self.step.number)")
         .font(.title2.bold())
-        .foregroundColor(.white)
+        .foregroundColor(.onAccent)
         .frame(width: 32, height: 32)
-        .background(Color.blue)
+        .background(Color.thresholdBlue)
         .clipShape(Circle())
 
       VStack(alignment: .leading, spacing: 8) {
@@ -147,7 +147,7 @@ struct StepCard: View {
       Spacer()
     }
     .padding()
-    .background(Color(NSColor.controlBackgroundColor))
+    .background(Color.darkNavy)
     .cornerRadius(12)
     .shadow(color: .black.opacity(0.08), radius: 2, x: 0, y: 1)
   }

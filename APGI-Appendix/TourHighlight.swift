@@ -144,7 +144,7 @@ struct TourHighlight: View {
       .padding(16)
       .background(
         RoundedRectangle(cornerRadius: 12)
-          .fill(Color(NSColor.controlBackgroundColor))
+          .fill(Color.darkNavy)
           .shadow(color: .black.opacity(0.1), radius: 20, x: 0, y: 8)
       )
       .frame(maxWidth: 280)
@@ -162,28 +162,28 @@ struct TourHighlight: View {
       case .top:
         VStack(spacing: 0) {
           ArrowShape(direction: .down)
-            .fill(Color(NSColor.controlBackgroundColor))
+            .fill(Color.darkNavy)
             .frame(width: 20, height: 10)
             .offset(y: -1)
         }
       case .bottom:
         VStack(spacing: 0) {
           ArrowShape(direction: .up)
-            .fill(Color(NSColor.controlBackgroundColor))
+            .fill(Color.darkNavy)
             .frame(width: 20, height: 10)
             .offset(y: 1)
         }
       case .leading:
         HStack(spacing: 0) {
           ArrowShape(direction: .right)
-            .fill(Color(NSColor.controlBackgroundColor))
+            .fill(Color.darkNavy)
             .frame(width: 10, height: 20)
             .offset(x: -1)
         }
       case .trailing:
         HStack(spacing: 0) {
           ArrowShape(direction: .left)
-            .fill(Color(NSColor.controlBackgroundColor))
+            .fill(Color.darkNavy)
             .frame(width: 10, height: 20)
             .offset(x: 1)
         }
