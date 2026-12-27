@@ -413,4 +413,4 @@ is licensed MIT.
 
 ### License
 
-Application code is MIT licensed; see `LICENSE`. Scientific reference attribution and its separate CC BY 4.0 terms are recorded in `NOTICE.md`.
+Application code is MIT licensed; see `LICENSE`.
