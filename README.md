@@ -410,3 +410,7 @@ version 1.2.0. Its simulator and bundled reference pack remain illustrative;
 the simulator is not a conformance implementation of the SSOT equations.
 The SSOT is by Dimitry Pesochin and is licensed CC BY 4.0. This app's software
 is licensed MIT.
+
+### License
+
+Application code is MIT licensed; see `LICENSE`. Scientific reference attribution and its separate CC BY 4.0 terms are recorded in `NOTICE.md`.
